@@ -7,6 +7,15 @@ import App from "./App";
 
 const fs = require("node:fs");
 
+beforeEach(() => {
+  localStorage.clear();
+  // Don't auto-enable channels with data, the plot test enables one manually
+  localStorage.setItem("channelEnabledUserChosen", "true");
+  // Connect to the mock ICON server started by scripts/run-test-server.sh
+  localStorage.setItem("libraryAddress", "localhost");
+  localStorage.setItem("libraryPort", "8003");
+});
+
 afterEach(() => {
   cleanup();
   window.URL.createObjectURL.mockReset();
@@ -39,8 +48,7 @@ test("Hardware page displays AOM information", async () => {
       <App />
     </MemoryRouter>,
   );
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  const element = screen.getAllByText(/Central frequency:/i);
+  const element = await screen.findAllByText(/Central frequency:/i);
   expect(element).toBeDefined();
 });
 
@@ -64,7 +72,7 @@ test("Plot page renders", async () => {
   await user.click(butt);
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(screen.getByText("Channels to display")).toBeVisible();
-  const rf0_enable = screen.getByText("DDS 08 (MTCA Rack)");
+  const rf0_enable = await screen.findByText("DDS 08 (MTCA Rack)");
   expect(screen.queryByText("a / %")).not.toBeInTheDocument();
   await user.click(rf0_enable);
   await user.click(screen.getByRole("button", { name: "Close" }));

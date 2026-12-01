@@ -25,7 +25,7 @@ The frontend is available at http://localhost:8080.
 
 ## Mock server
 
-`sequence_server` is gated behind the `sequence_server` profile. It serves a local JSON sequence file over HTTP/WebSocket so the frontend can be used without a real backend.
+`sequence_server` is gated behind the `sequence_server` profile. It mocks the ICON socket.io API and serves a local JSON sequence file, so the frontend can be used without a real ICON instance. Connect the visualiser to `localhost` and the `SEQUENCE_SERVER_PORT` port.
 
 **Enable it** by setting `COMPOSE_PROFILES=sequence_server` in your `.env`:
 

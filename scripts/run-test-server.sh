@@ -8,7 +8,12 @@ if [ -f "$json_file" ]; then
 	uv run --directory ./test/ python ./sequence_server.py \
 		--file "$json_file" &>> test_server.log &
 
-	sleep 0.5
+	# Wait (up to 10 s) until the server accepts connections
+	for _ in $(seq 100); do
+		(echo > /dev/tcp/localhost/8003) 2> /dev/null && break
+		ps -p $! > /dev/null || break
+		sleep 0.1
+	done
 	if ps -p $! > /dev/null; then
 		trap "cat test_server.log; if ps -p $! > /dev/null ; then kill $!; fi" 0
 		vitest
