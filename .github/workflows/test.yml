@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "test/**"
+      - "scripts/run-test-server.sh"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.mts"
+      - ".github/workflows/test.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: test
+          enable-cache: true
+
+      - run: npm ci
+      - run: npm test

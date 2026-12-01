@@ -2,6 +2,11 @@
 
 json_file="$(realpath "${1:-./test/ionpulse_seq.json}")"
 
+if (echo > /dev/tcp/localhost/8003) 2> /dev/null; then
+	echo "Port 8003 is already in use, stop the process listening on it first"
+	exit 4
+fi
+
 date > test_server.log
 if [ -f "$json_file" ]; then
 	echo "Serving file $json_file"

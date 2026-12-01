@@ -23,6 +23,7 @@ __*
 !.env.example
 !.gitattributes
 !.gitignore
+!.github
 !.gitmodules
 !.gitlab-ci.yml
 

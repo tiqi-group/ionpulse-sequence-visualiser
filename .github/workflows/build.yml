@@ -3,13 +3,13 @@ name: build
 on:
   push:
     paths:
-      - 'src/**'
-      - 'public/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'vite.config.mts'
-      - 'index.html'
-      - '.github/workflows/build.yml'
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.mts"
+      - "index.html"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
