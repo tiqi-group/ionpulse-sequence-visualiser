@@ -27,3 +27,4 @@ __*
 !.gitlab-ci.yml
 
 *.code-workspace
+!test/ionpulse_seq.json
