@@ -1,0 +1,2286 @@
+{
+  "header": {
+    "version": "2.3.0",
+    "debug_level": 0,
+    "shots": 0,
+    "shot_channel_names": ["Signal", "Background", "Timestamp"],
+    "readout_channel_names": [
+      "Raw",
+      "Background Corrected",
+      "Fork - Raw",
+      "Fork - Background Corrected"
+    ],
+    "readout_postprocessing_method": [2, 1, 0, 0],
+    "vector_channel_names": ["Timestamp"],
+    "shot_channel_plot_index": [0, 0, 0],
+    "readout_channel_plot_index": [0, 1, 0, 0],
+    "vector_channel_plot_index": [0],
+    "timestamp_channel_mask": 3,
+    "system_features": {},
+    "channel_idx_to_hw": [
+      {
+        "device": "MTCA Rack",
+        "hardware": "Readout",
+        "channel": 0
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DIOHardware",
+        "channel": 0
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 0
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 1
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 2
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 3
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 4
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 5
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 6
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 7
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 8
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 9
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 10
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSHardware",
+        "channel": 11
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSADCHardware",
+        "channel": 0
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSADCHardware",
+        "channel": 1
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSADCHardware",
+        "channel": 2
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSADCHardware",
+        "channel": 3
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSADCHardware",
+        "channel": 4
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "DDSADCHardware",
+        "channel": 5
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 24
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 25
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 26
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 27
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 28
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 29
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 30
+      },
+      {
+        "device": "MTCA Rack",
+        "hardware": "QuenchHardware",
+        "channel": 31
+      },
+      {
+        "device": "Fastino Rack",
+        "hardware": "FastinoHardware",
+        "channel": 0
+      }
+    ],
+    "sequence_description": "Test Sequence for Ionpulse Sequence Generator"
+  },
+  "freq": [
+    {
+      "name": "[0] ",
+      "value": 858993459
+    },
+    {
+      "name": "[1] ",
+      "value": 515396076
+    },
+    {
+      "name": "[2] ",
+      "value": 339302416
+    },
+    {
+      "name": "[3] ",
+      "value": 343597384
+    },
+    {
+      "name": "[4] ",
+      "value": 347892351
+    },
+    {
+      "name": "[5] ",
+      "value": 429496730
+    },
+    {
+      "name": "[6] ",
+      "value": 386547057
+    },
+    {
+      "name": "[7] ",
+      "value": 472446403
+    },
+    {
+      "name": "[8] ",
+      "value": 0
+    }
+  ],
+  "phase": [
+    {
+      "name": "[0] ",
+      "value": 0
+    },
+    {
+      "name": "[1] ",
+      "value": 1820
+    },
+    {
+      "name": "[2] ",
+      "value": 3641
+    },
+    {
+      "name": "[3] ",
+      "value": 5461
+    }
+  ],
+  "amp": [
+    {
+      "name": "[0] ",
+      "value": 16383
+    },
+    {
+      "name": "[1] ",
+      "value": 0
+    },
+    {
+      "name": "[2] ",
+      "value": 4915
+    },
+    {
+      "name": "[3] ",
+      "value": 13106
+    },
+    {
+      "name": "[4] ",
+      "value": 11468
+    },
+    {
+      "name": "[5] ",
+      "value": 1638
+    },
+    {
+      "name": "[6] ",
+      "value": 3277
+    },
+    {
+      "name": "[7] ",
+      "value": 6553
+    }
+  ],
+  "freq_spline_parameter": [],
+  "phase_spline_parameter": [],
+  "amp_spline_parameter": [],
+  "time": [
+    {
+      "name": "[0] ",
+      "value": 2000.0
+    },
+    {
+      "name": "[1] ",
+      "value": 48000.0
+    },
+    {
+      "name": "[2] ",
+      "value": 50000.0
+    },
+    {
+      "name": "[3] ",
+      "value": 4000.0
+    },
+    {
+      "name": "[4] sbc rsb time",
+      "value": [
+        2000.0, 4000.0, 6000.0, 8000.0, 10000.0, 12000.0, 14000.0, 16000.0,
+        18000.0, 20000.0
+      ]
+    },
+    {
+      "name": "[5] ",
+      "value": [
+        10000.0, 12000.0, 14000.0, 16000.0, 18000.0, 20000.0, 22000.0, 24000.0,
+        26000.0, 28000.0
+      ]
+    },
+    {
+      "name": "[6] ",
+      "value": 6000.0
+    },
+    {
+      "name": "[7] ",
+      "value": 8000.0
+    },
+    {
+      "name": "[8] ",
+      "value": 10000.0
+    },
+    {
+      "name": "[9] ",
+      "value": 92000.0
+    },
+    {
+      "name": "[10] ",
+      "value": 98000.0
+    },
+    {
+      "name": "[11] ",
+      "value": 100000.0
+    },
+    {
+      "name": "[12] ",
+      "value": 400.0
+    },
+    {
+      "name": "[13] ",
+      "value": 48.0
+    },
+    {
+      "name": "[14] ",
+      "value": 3000.0
+    },
+    {
+      "name": "[15] ",
+      "value": 256248.0
+    },
+    {
+      "name": "[16] ",
+      "value": 306248.0
+    },
+    {
+      "name": "[17] ",
+      "value": 3752.0
+    },
+    {
+      "name": "[18] ",
+      "value": 1752.0
+    },
+    {
+      "name": "[19] ",
+      "value": 320000.0
+    },
+    {
+      "name": "[20] ",
+      "value": 740000.0
+    },
+    {
+      "name": "[21] ",
+      "value": 420000.0
+    },
+    {
+      "name": "[22] ",
+      "value": 1160000.0
+    },
+    {
+      "name": "[23] ",
+      "value": 110000.0
+    },
+    {
+      "name": "[24] ",
+      "value": 12000.0
+    },
+    {
+      "name": "[25] ",
+      "value": 220000.0
+    },
+    {
+      "name": "[26] ",
+      "value": 182000.0
+    },
+    {
+      "name": "[27] ",
+      "value": 1280000.0
+    },
+    {
+      "name": "[28] ",
+      "value": 232000.0
+    },
+    {
+      "name": "[29] ",
+      "value": 200000.0
+    }
+  ],
+  "event": [
+    {
+      "name": "[0] 397 sig on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [10],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[1] state init 397 sig off",
+      "type": "SingleToneRFEvent",
+      "time": 1,
+      "ch_mask": [10],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[2] 866 on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [11],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[3] state init 866 off",
+      "type": "SingleToneRFEvent",
+      "time": 1,
+      "ch_mask": [11],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[4] 854 on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[5] state init 854 off",
+      "type": "SingleToneRFEvent",
+      "time": 1,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[6] TTL init",
+      "type": "DIOEvent",
+      "time": 0,
+      "ch_mask": [1],
+      "output_state": 303497216,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[7] TTL init off",
+      "type": "DIOEvent",
+      "time": 1,
+      "ch_mask": [1],
+      "output_state": 0,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[8] sync0",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 2
+    },
+    {
+      "name": "[9] sync0",
+      "type": "Wait",
+      "ch_mask": [3],
+      "time": 2
+    },
+    {
+      "name": "[10] sync0",
+      "type": "Wait",
+      "ch_mask": [4],
+      "time": 2
+    },
+    {
+      "name": "[11] sbc rsb dp on",
+      "type": "SingleToneRFEvent",
+      "time": 3,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 1,
+      "phase": 0,
+      "amp": 2,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[12] sbc rsb dp off",
+      "type": "SingleToneRFEvent",
+      "time": 4,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 1,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[13] sbc rsb dp wait",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 3
+    },
+    {
+      "name": "[14] sbc rsb sp car on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [3],
+      "flags": 0,
+      "freq": 2,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[15] sbc rsb sp wait 1",
+      "type": "Wait",
+      "ch_mask": [3],
+      "time": 4
+    },
+    {
+      "name": "[16] sync1",
+      "type": "Wait",
+      "ch_mask": [1],
+      "time": 5
+    },
+    {
+      "name": "[17] sync1",
+      "type": "Wait",
+      "ch_mask": [3],
+      "time": 6
+    },
+    {
+      "name": "[18] sync1",
+      "type": "Wait",
+      "ch_mask": [4],
+      "time": 5
+    },
+    {
+      "name": "[19] sync1",
+      "type": "Wait",
+      "ch_mask": [10],
+      "time": 5
+    },
+    {
+      "name": "[20] sync1",
+      "type": "Wait",
+      "ch_mask": [11],
+      "time": 5
+    },
+    {
+      "name": "[21] sync1",
+      "type": "Wait",
+      "ch_mask": [12],
+      "time": 5
+    },
+    {
+      "name": "[22] pi/2 dp on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 1,
+      "phase": 0,
+      "amp": 2,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[23] pi/2 dp off",
+      "type": "SingleToneRFEvent",
+      "time": 6,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 1,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[24] pi/2 dp wait",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 0
+    },
+    {
+      "name": "[25] sp car on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [3],
+      "flags": 0,
+      "freq": 3,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[26] sp wait",
+      "type": "Wait",
+      "ch_mask": [3],
+      "time": 7
+    },
+    {
+      "name": "[27] sp wait",
+      "type": "Wait",
+      "ch_mask": [4],
+      "time": 8
+    },
+    {
+      "name": "[28] pi/2 ttl on",
+      "type": "DIOEvent",
+      "time": 0,
+      "ch_mask": [1],
+      "output_state": 822214656,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[29] pi/2 ttl off",
+      "type": "DIOEvent",
+      "time": 7,
+      "ch_mask": [1],
+      "output_state": 0,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[30] pi/2 dp on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [6],
+      "flags": 0,
+      "freq": 1,
+      "phase": 0,
+      "amp": 2,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[31] pi/2 dp off",
+      "type": "SingleToneRFEvent",
+      "time": 6,
+      "ch_mask": [6],
+      "flags": 0,
+      "freq": 1,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[32] pi/2 dp wait",
+      "type": "Wait",
+      "ch_mask": [6],
+      "time": 0
+    },
+    {
+      "name": "[33] sp car on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [7],
+      "flags": 0,
+      "freq": 3,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[34] sp wait",
+      "type": "Wait",
+      "ch_mask": [7],
+      "time": 7
+    },
+    {
+      "name": "[35] sp wait",
+      "type": "Wait",
+      "ch_mask": [8],
+      "time": 8
+    },
+    {
+      "name": "[36] ms 1 2 dp on",
+      "type": "SingleToneRFEvent",
+      "time": 3,
+      "ch_mask": [2],
+      "flags": 2,
+      "freq": 1,
+      "phase": 0,
+      "amp": 3,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[37] ms 1 2 dp off",
+      "type": "SingleToneRFEvent",
+      "time": 9,
+      "ch_mask": [2],
+      "flags": 2,
+      "freq": 1,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[38] sp bsb on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [3],
+      "flags": 0,
+      "freq": 4,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[39] sp car ms",
+      "type": "SingleToneRFEvent",
+      "time": 10,
+      "ch_mask": [3],
+      "flags": 0,
+      "freq": 3,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[40] sp rsb on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [4],
+      "flags": 0,
+      "freq": 2,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[41] sp off ms",
+      "type": "SingleToneRFEvent",
+      "time": 10,
+      "ch_mask": [4],
+      "flags": 0,
+      "freq": 3,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[42] ms 1 2 dp on",
+      "type": "SingleToneRFEvent",
+      "time": 3,
+      "ch_mask": [6],
+      "flags": 2,
+      "freq": 1,
+      "phase": 0,
+      "amp": 3,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[43] ms 1 2 dp off",
+      "type": "SingleToneRFEvent",
+      "time": 9,
+      "ch_mask": [6],
+      "flags": 2,
+      "freq": 1,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[44] ms 1 2 dp wait",
+      "type": "Wait",
+      "ch_mask": [6],
+      "time": 3
+    },
+    {
+      "name": "[45] sp bsb on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [7],
+      "flags": 0,
+      "freq": 4,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[46] sp car ms",
+      "type": "SingleToneRFEvent",
+      "time": 10,
+      "ch_mask": [7],
+      "flags": 0,
+      "freq": 3,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[47] sp rsb on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [8],
+      "flags": 0,
+      "freq": 2,
+      "phase": 0,
+      "amp": 0,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[48] sp off ms",
+      "type": "SingleToneRFEvent",
+      "time": 10,
+      "ch_mask": [8],
+      "flags": 0,
+      "freq": 3,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[49] ms ttl on",
+      "type": "DIOEvent",
+      "time": 3,
+      "ch_mask": [1],
+      "output_state": 3843162112,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[50] ms ttl off",
+      "type": "DIOEvent",
+      "time": 9,
+      "ch_mask": [1],
+      "output_state": 0,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[51] ms ttl off2",
+      "type": "DIOEvent",
+      "time": 3,
+      "ch_mask": [1],
+      "output_state": 0,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[52] detect 397 sig off",
+      "type": "SingleToneRFEvent",
+      "time": 10,
+      "ch_mask": [10],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[53] detect 866 off",
+      "type": "SingleToneRFEvent",
+      "time": 10,
+      "ch_mask": [11],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[54] TTL detect",
+      "type": "DIOEvent",
+      "time": 0,
+      "ch_mask": [1],
+      "output_state": 3732850432,
+      "output_mask": 4294967295,
+      "input_gate_state": 1,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[55] TTL detect off",
+      "type": "DIOEvent",
+      "time": 10,
+      "ch_mask": [1],
+      "output_state": 0,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[56] PopPMTFIFO signal",
+      "type": "PopPMTFIFO",
+      "ch_mask": [0],
+      "pmt_channel": 0,
+      "shot_channel": 0,
+      "timestamp_vector_channel": null
+    },
+    {
+      "name": "[57] PopPMTFIFO signal",
+      "type": "PopPMTFIFO",
+      "ch_mask": [0],
+      "pmt_channel": 0,
+      "shot_channel": 1,
+      "timestamp_vector_channel": null
+    },
+    {
+      "name": "[58] Raw fork 0",
+      "type": "Discriminator",
+      "ch_mask": [0],
+      "readout_channel": 2,
+      "discriminator_type": 0,
+      "args": {
+        "shot_channel": 0
+      }
+    },
+    {
+      "name": "[59] Background Correctionfork 0",
+      "type": "Discriminator",
+      "ch_mask": [0],
+      "readout_channel": 3,
+      "discriminator_type": 1,
+      "args": {
+        "signal_channel": 0,
+        "background_channel": 1
+      }
+    },
+    {
+      "name": "[60] sync0",
+      "type": "Wait",
+      "ch_mask": [10],
+      "time": 11
+    },
+    {
+      "name": "[61] sync0",
+      "type": "Wait",
+      "ch_mask": [11],
+      "time": 11
+    },
+    {
+      "name": "[62] Raw final readout sequence",
+      "type": "Discriminator",
+      "ch_mask": [0],
+      "readout_channel": 0,
+      "discriminator_type": 0,
+      "args": {
+        "shot_channel": 0
+      }
+    },
+    {
+      "name": "[63] Background Correctionfinal readout sequence",
+      "type": "Discriminator",
+      "ch_mask": [0],
+      "readout_channel": 1,
+      "discriminator_type": 1,
+      "args": {
+        "signal_channel": 0,
+        "background_channel": 1
+      }
+    },
+    {
+      "name": "[64] test_int 397 sig on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [10],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 4,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[65] test_int 866 on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [11],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 4,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[66] test_int 729 PID on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 4,
+      "pid_ref": 36518,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[67] test_int 729 PID off",
+      "type": "SingleToneRFEvent",
+      "time": 1,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": 36518,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[68] test_int 854 shaped on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 4,
+      "pid_ref": null,
+      "slope_time": [13, ""],
+      "slope_start_delay": [12, ""],
+      "slope_end_delay": [12, ""]
+    },
+    {
+      "name": "[69] test_int 854 shaped off",
+      "type": "SingleToneRFEvent",
+      "time": 1,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": [14, ""],
+      "slope_start_delay": [12, ""],
+      "slope_end_delay": [12, ""]
+    },
+    {
+      "name": "[70] test_int 854 slow on",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 4,
+      "pid_ref": null,
+      "slope_time": [11, ""],
+      "slope_start_delay": [12, ""],
+      "slope_end_delay": [12, ""]
+    },
+    {
+      "name": "[71] test_int 854 slow off",
+      "type": "SingleToneRFEvent",
+      "time": 1,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 0,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": [11, ""],
+      "slope_start_delay": [12, ""],
+      "slope_end_delay": [12, ""]
+    },
+    {
+      "name": "[72] sync0",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 15
+    },
+    {
+      "name": "[73] sync0",
+      "type": "Wait",
+      "ch_mask": [10],
+      "time": 15
+    },
+    {
+      "name": "[74] sync0",
+      "type": "Wait",
+      "ch_mask": [11],
+      "time": 15
+    },
+    {
+      "name": "[75] add_time13",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 16
+    },
+    {
+      "name": "[76] quench singletone",
+      "type": "MultiToneRFEvent",
+      "time": 0,
+      "ch_mask": [20],
+      "freq": [5],
+      "phase": [0],
+      "amp": [2]
+    },
+    {
+      "name": "[77] add_time14",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 16
+    },
+    {
+      "name": "[78] quench multitone",
+      "type": "MultiToneRFEvent",
+      "time": 0,
+      "ch_mask": [21],
+      "freq": [3, 6, 5, 7],
+      "phase": [0, 1, 2, 3],
+      "amp": [5, 6, 2, 7]
+    },
+    {
+      "name": "[79] sync1",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 17
+    },
+    {
+      "name": "[80] sync1",
+      "type": "Wait",
+      "ch_mask": [10],
+      "time": 17
+    },
+    {
+      "name": "[81] sync1",
+      "type": "Wait",
+      "ch_mask": [11],
+      "time": 17
+    },
+    {
+      "name": "[82] sync1",
+      "type": "Wait",
+      "ch_mask": [12],
+      "time": 17
+    },
+    {
+      "name": "[83] sync1",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 18
+    },
+    {
+      "name": "[84] sync1",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 18
+    },
+    {
+      "name": "[85] pid_reset",
+      "type": "DDSPIDStateChange",
+      "ch_mask": [12],
+      "time": 0,
+      "dds_pid_state_change": 2
+    },
+    {
+      "name": "[86] pid_activate",
+      "type": "DDSPIDStateChange",
+      "ch_mask": [12],
+      "time": 0,
+      "dds_pid_state_change": 1
+    },
+    {
+      "name": "[87] pid_override",
+      "type": "DDSPIDStateChange",
+      "ch_mask": [12],
+      "time": 0,
+      "dds_pid_state_change": 3
+    },
+    {
+      "name": "[88] pid_none",
+      "type": "DDSPIDStateChange",
+      "ch_mask": [12],
+      "time": 0,
+      "dds_pid_state_change": 0
+    },
+    {
+      "name": "[89] sync2",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 8
+    },
+    {
+      "name": "[90] sync2",
+      "type": "Wait",
+      "ch_mask": [10],
+      "time": 8
+    },
+    {
+      "name": "[91] sync2",
+      "type": "Wait",
+      "ch_mask": [11],
+      "time": 8
+    },
+    {
+      "name": "[92] sync2",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 8
+    },
+    {
+      "name": "[93] sync2",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 8
+    },
+    {
+      "name": "[94] TTL detect",
+      "type": "DIOEvent",
+      "time": 0,
+      "ch_mask": [1],
+      "output_state": 3732850432,
+      "output_mask": 4294967295,
+      "input_gate_state": 2,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[95] Timestamp",
+      "type": "PopPMTFIFO",
+      "ch_mask": [0],
+      "pmt_channel": 1,
+      "shot_channel": 2,
+      "timestamp_vector_channel": 0
+    },
+    {
+      "name": "[96] add_time33",
+      "type": "Wait",
+      "ch_mask": [1],
+      "time": 19
+    },
+    {
+      "name": "[97] sync3",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 11
+    },
+    {
+      "name": "[98] sync3",
+      "type": "Wait",
+      "ch_mask": [12],
+      "time": 11
+    },
+    {
+      "name": "[99] sync3",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 11
+    },
+    {
+      "name": "[100] sync3",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 11
+    },
+    {
+      "name": "[101] add_time5",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 20
+    },
+    {
+      "name": "[102] add_time6",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 20
+    },
+    {
+      "name": "[103] sync1",
+      "type": "Wait",
+      "ch_mask": [3],
+      "time": 21
+    },
+    {
+      "name": "[104] sync1",
+      "type": "Wait",
+      "ch_mask": [4],
+      "time": 21
+    },
+    {
+      "name": "[105] add_time10",
+      "type": "Wait",
+      "ch_mask": [6],
+      "time": 22
+    },
+    {
+      "name": "[106] add_time11",
+      "type": "Wait",
+      "ch_mask": [7],
+      "time": 22
+    },
+    {
+      "name": "[107] add_time12",
+      "type": "Wait",
+      "ch_mask": [8],
+      "time": 22
+    },
+    {
+      "name": "[108] sync2",
+      "type": "Wait",
+      "ch_mask": [10],
+      "time": 23
+    },
+    {
+      "name": "[109] sync2",
+      "type": "Wait",
+      "ch_mask": [11],
+      "time": 23
+    },
+    {
+      "name": "[110] sync2",
+      "type": "Wait",
+      "ch_mask": [12],
+      "time": 23
+    },
+    {
+      "name": "[111] sync2",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 23
+    },
+    {
+      "name": "[112] sync2",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 23
+    },
+    {
+      "name": "[113] sync3",
+      "type": "Wait",
+      "ch_mask": [12],
+      "time": 8
+    },
+    {
+      "name": "[114] TTL transport trigger",
+      "type": "DIOEvent",
+      "time": 0,
+      "ch_mask": [1],
+      "output_state": 659619840,
+      "output_mask": 4294967295,
+      "input_gate_state": 0,
+      "input_gate_mask": 255
+    },
+    {
+      "name": "[115] Fastino dead time",
+      "type": "Wait",
+      "ch_mask": [28],
+      "time": 24
+    },
+    {
+      "name": "[116] Waveform[transport_1]",
+      "type": "WaveformEvent",
+      "time": 25,
+      "ch_mask": [28],
+      "waveform_id": "transport_1",
+      "reverse": false,
+      "slowdown": 0
+    },
+    {
+      "name": "[117] sync0",
+      "type": "Wait",
+      "ch_mask": [1],
+      "time": 26
+    },
+    {
+      "name": "[118] add_time28",
+      "type": "Wait",
+      "ch_mask": [28],
+      "time": 27
+    },
+    {
+      "name": "[119] sync4",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 28
+    },
+    {
+      "name": "[120] sync4",
+      "type": "Wait",
+      "ch_mask": [3],
+      "time": 28
+    },
+    {
+      "name": "[121] sync4",
+      "type": "Wait",
+      "ch_mask": [4],
+      "time": 28
+    },
+    {
+      "name": "[122] sync4",
+      "type": "Wait",
+      "ch_mask": [6],
+      "time": 28
+    },
+    {
+      "name": "[123] sync4",
+      "type": "Wait",
+      "ch_mask": [7],
+      "time": 28
+    },
+    {
+      "name": "[124] sync4",
+      "type": "Wait",
+      "ch_mask": [8],
+      "time": 28
+    },
+    {
+      "name": "[125] sync4",
+      "type": "Wait",
+      "ch_mask": [10],
+      "time": 28
+    },
+    {
+      "name": "[126] sync4",
+      "type": "Wait",
+      "ch_mask": [11],
+      "time": 28
+    },
+    {
+      "name": "[127] sync4",
+      "type": "Wait",
+      "ch_mask": [12],
+      "time": 28
+    },
+    {
+      "name": "[128] sync4",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 28
+    },
+    {
+      "name": "[129] sync4",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 28
+    },
+    {
+      "name": "[130] sync5",
+      "type": "Wait",
+      "ch_mask": [6],
+      "time": 8
+    },
+    {
+      "name": "[131] sync5",
+      "type": "Wait",
+      "ch_mask": [7],
+      "time": 8
+    },
+    {
+      "name": "[132] sync5",
+      "type": "Wait",
+      "ch_mask": [28],
+      "time": 8
+    },
+    {
+      "name": "[133] Waveform[transport_1]",
+      "type": "WaveformEvent",
+      "time": 25,
+      "ch_mask": [28],
+      "waveform_id": "transport_1",
+      "reverse": true,
+      "slowdown": 0
+    },
+    {
+      "name": "[134] sync7",
+      "type": "Wait",
+      "ch_mask": [2],
+      "time": 29
+    },
+    {
+      "name": "[135] sync7",
+      "type": "Wait",
+      "ch_mask": [3],
+      "time": 29
+    },
+    {
+      "name": "[136] sync7",
+      "type": "Wait",
+      "ch_mask": [4],
+      "time": 29
+    },
+    {
+      "name": "[137] sync7",
+      "type": "Wait",
+      "ch_mask": [6],
+      "time": 29
+    },
+    {
+      "name": "[138] sync7",
+      "type": "Wait",
+      "ch_mask": [7],
+      "time": 29
+    },
+    {
+      "name": "[139] sync7",
+      "type": "Wait",
+      "ch_mask": [8],
+      "time": 29
+    },
+    {
+      "name": "[140] sync7",
+      "type": "Wait",
+      "ch_mask": [12],
+      "time": 29
+    },
+    {
+      "name": "[141] sync7",
+      "type": "Wait",
+      "ch_mask": [20],
+      "time": 29
+    },
+    {
+      "name": "[142] sync7",
+      "type": "Wait",
+      "ch_mask": [21],
+      "time": 29
+    },
+    {
+      "name": "[143] sync7",
+      "type": "Wait",
+      "ch_mask": [28],
+      "time": 29
+    },
+    {
+      "name": "[144] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[145] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [2],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[146] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [3],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[147] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [3],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[148] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [4],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[149] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [4],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[150] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [6],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[151] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [6],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[152] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [7],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[153] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [7],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[154] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [8],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[155] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [8],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[156] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [10],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[157] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [10],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[158] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [11],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[159] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [11],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[160] blocking sequence off",
+      "type": "SingleToneRFEvent",
+      "time": 7,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[161] blocking sequence off short",
+      "type": "SingleToneRFEvent",
+      "time": 0,
+      "ch_mask": [12],
+      "flags": 0,
+      "freq": 8,
+      "phase": 0,
+      "amp": 1,
+      "pid_ref": null,
+      "slope_time": null,
+      "slope_start_delay": null,
+      "slope_end_delay": null
+    },
+    {
+      "name": "[162] sync0",
+      "type": "Wait",
+      "ch_mask": [1],
+      "time": 8
+    }
+  ],
+  "sequence": [
+    {
+      "name": "[163] state_init ",
+      "type": "LinearSequence",
+      "ch_mask": [1, 10, 11, 12],
+      "sequences": [
+        [0, "397 sig on"],
+        [1, "state init 397 sig off"],
+        [2, "866 on"],
+        [3, "state init 866 off"],
+        [4, "854 on"],
+        [5, "state init 854 off"],
+        [6, "TTL init"],
+        [7, "TTL init off"]
+      ]
+    },
+    {
+      "name": "[164] timestamp detection",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1],
+      "sequences": [
+        [94, "TTL detect"],
+        [55, "TTL detect off"],
+        [95, "Timestamp"]
+      ]
+    },
+    {
+      "name": "[165] sbc 0",
+      "type": "LoopSequence",
+      "ch_mask": [1, 2, 3, 4, 10, 11, 12],
+      "iterations": 10,
+      "sequences": [
+        [163, "state_init "],
+        [8, "sync0"],
+        [9, "sync0"],
+        [10, "sync0"],
+        [11, "sbc rsb dp on"],
+        [12, "sbc rsb dp off"],
+        [13, "sbc rsb dp wait"],
+        [14, "sbc rsb sp car on"],
+        [15, "sbc rsb sp wait 1"],
+        [16, "sync1"],
+        [17, "sync1"],
+        [18, "sync1"],
+        [19, "sync1"],
+        [20, "sync1"],
+        [21, "sync1"]
+      ]
+    },
+    {
+      "name": "[166] ",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1, 2, 10, 11, 12, 20, 21],
+      "sequences": [
+        [64, "test_int 397 sig on"],
+        [1, "state init 397 sig off"],
+        [65, "test_int 866 on"],
+        [3, "state init 866 off"],
+        [66, "test_int 729 PID on"],
+        [67, "test_int 729 PID off"],
+        [68, "test_int 854 shaped on"],
+        [69, "test_int 854 shaped off"],
+        [70, "test_int 854 slow on"],
+        [71, "test_int 854 slow off"],
+        [72, "sync0"],
+        [73, "sync0"],
+        [74, "sync0"],
+        [75, "add_time13"],
+        [77, "add_time14"],
+        [76, "quench singletone"],
+        [78, "quench multitone"],
+        [79, "sync1"],
+        [80, "sync1"],
+        [81, "sync1"],
+        [82, "sync1"],
+        [83, "sync1"],
+        [84, "sync1"],
+        [85, "pid_reset"],
+        [86, "pid_activate"],
+        [87, "pid_override"],
+        [88, "pid_none"],
+        [86, "pid_activate"],
+        [89, "sync2"],
+        [90, "sync2"],
+        [91, "sync2"],
+        [92, "sync2"],
+        [93, "sync2"],
+        [96, "add_time33"],
+        [164, "timestamp detection"],
+        [97, "sync3"],
+        [60, "sync0"],
+        [61, "sync0"],
+        [98, "sync3"],
+        [99, "sync3"],
+        [100, "sync3"]
+      ]
+    },
+    {
+      "name": "[167] pi/2 unit 1",
+      "type": "LinearSequence",
+      "ch_mask": [1, 2, 3, 4],
+      "sequences": [
+        [22, "pi/2 dp on"],
+        [23, "pi/2 dp off"],
+        [24, "pi/2 dp wait"],
+        [25, "sp car on"],
+        [26, "sp wait"],
+        [27, "sp wait"],
+        [28, "pi/2 ttl on"],
+        [29, "pi/2 ttl off"]
+      ]
+    },
+    {
+      "name": "[168] pi/2 unit 2",
+      "type": "LinearSequence",
+      "ch_mask": [8, 6, 7],
+      "sequences": [
+        [30, "pi/2 dp on"],
+        [31, "pi/2 dp off"],
+        [32, "pi/2 dp wait"],
+        [33, "sp car on"],
+        [34, "sp wait"],
+        [35, "sp wait"]
+      ]
+    },
+    {
+      "name": "[169] ms 1 2",
+      "type": "LinearSequence",
+      "ch_mask": [1, 2, 3, 4, 6, 7, 8],
+      "sequences": [
+        [36, "ms 1 2 dp on"],
+        [37, "ms 1 2 dp off"],
+        [13, "sbc rsb dp wait"],
+        [38, "sp bsb on"],
+        [39, "sp car ms"],
+        [40, "sp rsb on"],
+        [41, "sp off ms"],
+        [42, "ms 1 2 dp on"],
+        [43, "ms 1 2 dp off"],
+        [44, "ms 1 2 dp wait"],
+        [45, "sp bsb on"],
+        [46, "sp car ms"],
+        [47, "sp rsb on"],
+        [48, "sp off ms"],
+        [49, "ms ttl on"],
+        [50, "ms ttl off"],
+        [51, "ms ttl off2"]
+      ]
+    },
+    {
+      "name": "[170] Waveform[transport_1]",
+      "type": "LinearSequence",
+      "ch_mask": [1, 28],
+      "sequences": [
+        [114, "TTL transport trigger"],
+        [7, "TTL init off"],
+        [115, "Fastino dead time"],
+        [116, "Waveform[transport_1]"],
+        [117, "sync0"]
+      ]
+    },
+    {
+      "name": "[171] Waveform[transport_1]_reverse",
+      "type": "LinearSequence",
+      "ch_mask": [1, 28],
+      "sequences": [
+        [114, "TTL transport trigger"],
+        [7, "TTL init off"],
+        [115, "Fastino dead time"],
+        [133, "Waveform[transport_1]"],
+        [117, "sync0"]
+      ]
+    },
+    {
+      "name": "[172] detection fork 0",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1, 10, 11],
+      "sequences": [
+        [0, "397 sig on"],
+        [52, "detect 397 sig off"],
+        [2, "866 on"],
+        [53, "detect 866 off"],
+        [54, "TTL detect"],
+        [55, "TTL detect off"],
+        [56, "PopPMTFIFO signal"],
+        [54, "TTL detect"],
+        [55, "TTL detect off"],
+        [57, "PopPMTFIFO signal"],
+        [58, "Raw fork 0"],
+        [59, "Background Correctionfork 0"],
+        [60, "sync0"],
+        [61, "sync0"]
+      ]
+    },
+    {
+      "name": "[173] Blocking sequence",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 20, 21, 28],
+      "sequences": [
+        [144, "blocking sequence off"],
+        [145, "blocking sequence off short"],
+        [146, "blocking sequence off"],
+        [147, "blocking sequence off short"],
+        [148, "blocking sequence off"],
+        [149, "blocking sequence off short"],
+        [150, "blocking sequence off"],
+        [151, "blocking sequence off short"],
+        [152, "blocking sequence off"],
+        [153, "blocking sequence off short"],
+        [154, "blocking sequence off"],
+        [155, "blocking sequence off short"],
+        [156, "blocking sequence off"],
+        [157, "blocking sequence off short"],
+        [158, "blocking sequence off"],
+        [159, "blocking sequence off short"],
+        [160, "blocking sequence off"],
+        [161, "blocking sequence off short"],
+        [162, "sync0"],
+        [92, "sync2"],
+        [93, "sync2"],
+        [132, "sync5"]
+      ]
+    },
+    {
+      "name": "[174] default_path",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 20, 21, 28],
+      "sequences": []
+    },
+    {
+      "name": "[175] path 0",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 20, 21, 28],
+      "sequences": [
+        [167, "pi/2 unit 1"],
+        [130, "sync5"],
+        [131, "sync5"],
+        [35, "sp wait"],
+        [90, "sync2"],
+        [91, "sync2"],
+        [113, "sync3"],
+        [92, "sync2"],
+        [93, "sync2"],
+        [132, "sync5"]
+      ]
+    },
+    {
+      "name": "[176] Correction",
+      "type": "ConditionalSequence",
+      "ch_mask": [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 20, 21, 28],
+      "conditions": [
+        {
+          "readout_channel": 1,
+          "state": 1
+        }
+      ],
+      "sequences": [
+        [174, "default_path"],
+        [175, "path 0"]
+      ]
+    },
+    {
+      "name": "[177] detection final readout sequence",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1, 10, 11],
+      "sequences": [
+        [0, "397 sig on"],
+        [52, "detect 397 sig off"],
+        [2, "866 on"],
+        [53, "detect 866 off"],
+        [54, "TTL detect"],
+        [55, "TTL detect off"],
+        [56, "PopPMTFIFO signal"],
+        [54, "TTL detect"],
+        [55, "TTL detect off"],
+        [57, "PopPMTFIFO signal"],
+        [62, "Raw final readout sequence"],
+        [63, "Background Correctionfinal readout sequence"],
+        [60, "sync0"],
+        [61, "sync0"]
+      ]
+    },
+    {
+      "name": "[178] main",
+      "type": "LinearSequence",
+      "ch_mask": [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 20, 21, 28],
+      "sequences": [
+        [165, "sbc 0"],
+        [163, "state_init "],
+        [8, "sync0"],
+        [9, "sync0"],
+        [10, "sync0"],
+        [101, "add_time5"],
+        [102, "add_time6"],
+        [166, ""],
+        [103, "sync1"],
+        [104, "sync1"],
+        [105, "add_time10"],
+        [106, "add_time11"],
+        [107, "add_time12"],
+        [167, "pi/2 unit 1"],
+        [168, "pi/2 unit 2"],
+        [169, "ms 1 2"],
+        [108, "sync2"],
+        [109, "sync2"],
+        [110, "sync2"],
+        [111, "sync2"],
+        [112, "sync2"],
+        [167, "pi/2 unit 1"],
+        [168, "pi/2 unit 2"],
+        [90, "sync2"],
+        [91, "sync2"],
+        [113, "sync3"],
+        [92, "sync2"],
+        [93, "sync2"],
+        [118, "add_time28"],
+        [170, "Waveform[transport_1]"],
+        [119, "sync4"],
+        [120, "sync4"],
+        [121, "sync4"],
+        [122, "sync4"],
+        [123, "sync4"],
+        [124, "sync4"],
+        [125, "sync4"],
+        [126, "sync4"],
+        [127, "sync4"],
+        [128, "sync4"],
+        [129, "sync4"],
+        [167, "pi/2 unit 1"],
+        [130, "sync5"],
+        [131, "sync5"],
+        [35, "sp wait"],
+        [90, "sync2"],
+        [91, "sync2"],
+        [113, "sync3"],
+        [92, "sync2"],
+        [93, "sync2"],
+        [132, "sync5"],
+        [171, "Waveform[transport_1]_reverse"],
+        [119, "sync4"],
+        [120, "sync4"],
+        [121, "sync4"],
+        [122, "sync4"],
+        [123, "sync4"],
+        [124, "sync4"],
+        [125, "sync4"],
+        [126, "sync4"],
+        [127, "sync4"],
+        [128, "sync4"],
+        [129, "sync4"],
+        [172, "detection fork 0"],
+        [134, "sync7"],
+        [135, "sync7"],
+        [136, "sync7"],
+        [137, "sync7"],
+        [138, "sync7"],
+        [139, "sync7"],
+        [140, "sync7"],
+        [141, "sync7"],
+        [142, "sync7"],
+        [143, "sync7"],
+        [173, "Blocking sequence"],
+        [176, "Correction"],
+        [177, "detection final readout sequence"],
+        [134, "sync7"],
+        [135, "sync7"],
+        [136, "sync7"],
+        [137, "sync7"],
+        [138, "sync7"],
+        [139, "sync7"],
+        [140, "sync7"],
+        [141, "sync7"],
+        [142, "sync7"],
+        [143, "sync7"]
+      ]
+    }
+  ],
+  "dds_pid_parameter": [
+    {
+      "name": "[0] PID RF CH 0",
+      "ch_mask": [2],
+      "pid_ch_mask": 3,
+      "p_gain": 1000,
+      "i_gain": 100,
+      "d_gain": 0,
+      "lp_resp": 16000,
+      "pid_delay_start": 50,
+      "pid_delay_end": 50,
+      "pid_start_value": 16000,
+      "override_zero": false
+    }
+  ]
+}
