@@ -1,38 +1,34 @@
-[tool.poetry]
+[project]
 name = "sequence_server"
 version = "0.1.0"
 description = ""
 authors = [
-  "Alfredo Ricci <aricci@phys.ethz.ch>",
-  "Martin Stadler <mastadle@phys.ethz.ch>",
+  { name = "Alfredo Ricci", email = "aricci@phys.ethz.ch" },
+  { name = "Martin Stadler", email = "mastadle@phys.ethz.ch" },
 ]
 license = "MIT"
 readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "python-socketio>=5.11.0,<6",
+  "flask>=3.0.1,<4",
+  "watchdog>=4.0.0,<5",
+  "flask-cors>=4.0.0,<5",
+]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-python-socketio = "^5.11.0"
-flask = "^3.0.1"
-watchdog = "^4.0.0"
-flask-cors = "^4.0.0"
-ionpulse_sequence_generator = {git = "git@gitlab.phys.ethz.ch:tiqi-projects/ionpulse_sequence_generator.git", rev = "transport_test_visualizer", develop = true}
-
-[tool.poetry.group.dev.dependencies]
-black = "^23.3.0"
-isort = "^5.12.0"
-flake8 = "^5.0.4"
-flake8-use-fstring = "^1.4"
-flake8-functions = "^0.0.7"
-flake8-comprehensions = "^3.11.1"
-flake8-pep585 = "^0.1.7"
-flake8-pep604 = "^0.1.0"
-flake8-eradicate = "^1.4.0"
-mypy = "^1.1.1"
-
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[dependency-groups]
+dev = [
+  "black>=23.3.0,<24",
+  "isort>=5.12.0,<6",
+  "flake8>=5.0.4,<6",
+  "flake8-use-fstring>=1.4,<2",
+  "flake8-functions>=0.0.7,<0.0.8",
+  "flake8-comprehensions>=3.11.1,<4",
+  "flake8-pep585>=0.1.7,<0.2",
+  "flake8-pep604>=0.1.0,<0.2",
+  "flake8-eradicate>=1.4.0,<2",
+  "mypy>=1.1.1,<2",
+]
 
 [tool.black]
 line-length = 88
