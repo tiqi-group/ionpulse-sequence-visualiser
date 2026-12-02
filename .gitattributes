@@ -2,3 +2,4 @@
 scripts/pre-commit text eol=lf
 Dockerfile text eol=lf
 compose.yml text eol=lf
+package-lock.json text -diff
