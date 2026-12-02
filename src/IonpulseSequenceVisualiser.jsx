@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from "react";
 import { useImmer } from "use-immer";
 import { SequenceVisualiser } from "./SequenceVisualiser";
 
@@ -5,6 +6,9 @@ import { SequenceParser } from "./SequenceParser.js";
 import { ConnectionStatus } from "./ConnectionStatus";
 import { Modal, Spinner, Button } from "react-bootstrap";
 import { useNavigate } from "react-router";
+import { isEmbedded } from "./embeddedMode";
+
+const SEQUENCE_CONFIG_KEY = "sequenceConfig";
 
 /**
  * @param {Object} channelDescription description for each visual channel as returned by the experiment library
@@ -17,10 +21,33 @@ const IonpulseSequenceVisualiser = function IonpulseSequenceVisualiser({
   connectionStatus,
   connectionErrMsg,
 }) {
-  const [sequenceConfig, setSequenceConfig] = useImmer({});
+  // How the sequence blocks are displayed (full, contracted, minimized,
+  // hidden). Kept in sessionStorage so that it survives reloads and being
+  // unmounted by an embedding application. Entries of blocks that the current
+  // sequence does not contain are simply unused.
+  const [sequenceConfig, setSequenceConfig] = useImmer(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(SEQUENCE_CONFIG_KEY)) ?? {};
+    } catch {
+      console.warn(
+        `Invalid entry in sessionStorage for '${SEQUENCE_CONFIG_KEY}'`,
+      );
+      return {};
+    }
+  });
 
-  // TODO: Use function instead of Object
-  let sequenceParser = new SequenceParser(ionpulseSequence, sequenceConfig);
+  useEffect(() => {
+    sessionStorage.setItem(SEQUENCE_CONFIG_KEY, JSON.stringify(sequenceConfig));
+  }, [sequenceConfig]);
+
+  const { plotData, sequenceBlockData } = useMemo(() => {
+    // TODO: Use function instead of Object
+    const sequenceParser = new SequenceParser(ionpulseSequence, sequenceConfig);
+    return {
+      plotData: sequenceParser.plotData,
+      sequenceBlockData: sequenceParser.sequenceBlockData,
+    };
+  }, [ionpulseSequence, sequenceConfig]);
 
   function updateSequenceConfig(recipe) {
     setSequenceConfig(recipe);
@@ -54,21 +81,23 @@ const IonpulseSequenceVisualiser = function IonpulseSequenceVisualiser({
           )}
         </Modal.Body>
 
-        <Modal.Footer>
-          <Button
-            variant="primary"
-            onClick={() => {
-              navigate("/config");
-            }}
-          >
-            Go to configuration
-          </Button>
-        </Modal.Footer>
+        {!isEmbedded && (
+          <Modal.Footer>
+            <Button
+              variant="primary"
+              onClick={() => {
+                navigate("/config");
+              }}
+            >
+              Go to configuration
+            </Button>
+          </Modal.Footer>
+        )}
       </Modal>
       <SequenceVisualiser
         channelDescription={channelDescription}
-        pulseSequenceData={sequenceParser.plotData}
-        sequenceBlockData={sequenceParser.sequenceBlockData}
+        pulseSequenceData={plotData}
+        sequenceBlockData={sequenceBlockData}
         sequenceConfig={sequenceConfig}
         setSequenceConfig={updateSequenceConfig}
       />

@@ -1,27 +1,24 @@
 #!/usr/bin/env bash
 
-json_file="./ionpulse_seq.json"
-if [ -n "$1" ]; then
-	json_file="$1"
+json_file="$(realpath "${1:-./test/ionpulse_seq.json}")"
+
+if (echo > /dev/tcp/localhost/8003) 2> /dev/null; then
+	echo "Port 8003 is already in use, stop the process listening on it first"
+	exit 4
 fi
 
 date > test_server.log
-if [ ! -f $json_file ]; then
-	echo "Generating sequence JSON"
-	poetry -C ./test/ run bash -c 'python $VIRTUAL_ENV/src/ionpulse_sequence_generator/test/ionpulse_seq_gen_test.py' &> test_json_generator.log
-	if [ $? -ne 0 ]; then
-		cat test_json_generator.log
-		exit 1
-	fi
-	json_file="./ionpulse_seq.json"
-	mv ./test/ionpulse_seq.json ./
-fi
-if [ -f $json_file ]; then
+if [ -f "$json_file" ]; then
 	echo "Serving file $json_file"
-	poetry -C ./test/ run python ./sequence_server.py \
-		--file ../$json_file &>> test_server.log &
+	uv run --directory ./test/ python ./sequence_server.py \
+		--file "$json_file" &>> test_server.log &
 
-	sleep 0.5
+	# Wait (up to 10 s) until the server accepts connections
+	for _ in $(seq 100); do
+		(echo > /dev/tcp/localhost/8003) 2> /dev/null && break
+		ps -p $! > /dev/null || break
+		sleep 0.1
+	done
 	if ps -p $! > /dev/null; then
 		trap "cat test_server.log; if ps -p $! > /dev/null ; then kill $!; fi" 0
 		vitest
@@ -29,10 +26,7 @@ if [ -f $json_file ]; then
 		cat test_server.log
 		exit 2
 	fi
-
 else
-	echo "JSON generation failed"
-	cat test_json_generator.log
+	echo "Sequence file $json_file not found"
 	exit 3
 fi
-

@@ -29,6 +29,29 @@ function getChannelKey(hw) {
 }
 
 /**
+ * nameWithDeviceIds appends the unique, non-empty device ids of a channel's
+ * hardware channels to its display name, e.g. "Quench A (MTCA Rack)", so
+ * that channels of multi-device setups are distinguishable.
+ *
+ * @param {string} name Display name of the channel
+ * @param {Array} hwChannels Raw hw channel objects with a "device" field
+ * @returns {string} The name with the device ids in parentheses appended
+ */
+function nameWithDeviceIds(name, hwChannels) {
+  const deviceIds = [
+    ...new Set(
+      (hwChannels ?? [])
+        .map((hw_ch) => hw_ch["device"])
+        .filter((deviceId) => deviceId !== undefined && deviceId !== ""),
+    ),
+  ];
+  if (name == null || deviceIds.length === 0) {
+    return name;
+  }
+  return name + " (" + deviceIds.join(", ") + ")";
+}
+
+/**
  * stripIdxFromName removes the optional "[<idx>] " prefix from sequence/event names
  * @param  {string} name Name of the sequence or event
  * @return {string} The name without the prefix or an empty string if name is undefined
@@ -364,22 +387,19 @@ class SequenceParser {
           ChannelType.readout
         )
           continue;
+        const callTime = this.#sequenceBlockData[idx]["calls"].at(-1)[key];
+        const channelTime = data[ch]["timeDomain"].at(-1);
         console.assert(
-          this.#sequenceBlockData[idx]["calls"].some((call) => {
-            return (
-              Math.abs(call[key] - data[ch]["timeDomain"].at(-1)) <=
-              1e6 * Number.EPSILON
-            );
-          }),
+          Math.abs(callTime - channelTime) <= TIME_TOLERANCE,
           key +
             " on channel " +
             ch +
             " don't match for Sequence " +
             idx +
             ". " +
-            data[ch]["timeDomain"].at(-1) +
-            " is not in " +
-            this.#sequenceBlockData[idx]["calls"].map((v) => v[key]),
+            channelTime +
+            " is not " +
+            callTime,
         );
         // if (
         //   !this.#sequenceBlockData[idx]["calls"].some((call) => {
@@ -868,6 +888,8 @@ function blackman(t) {
 const freqScaling = 0.002;
 
 const clockRate = 250;
+// Times closer than a thousandth of a clock tick are considered equal
+const TIME_TOLERANCE = 1e-3 / clockRate;
 const samplingRate = 25;
 const lengthBits = 16;
 function accumulate(ppoly, tArray, order = 3) {
@@ -909,23 +931,63 @@ function accumulate(ppoly, tArray, order = 3) {
   });
 }
 
+// Upper bound on the number of expanded waveform samples per channel. Long
+// sequences are downsampled to stay below it; without a bound, a sequence of a
+// few seconds would allocate hundreds of millions of samples and freeze or
+// crash the browser tab.
+const MAX_WAVEFORM_SAMPLES = 2_000_000;
+
+// Points per trace spread over the constant segments, so that hovering along
+// a flat line still finds a point at moderate zoom.
+const HOVER_POINTS = 4000;
+
 function expandToWaveform(sequenceDataChannel, targets = ["sample"]) {
   targets.forEach((target) => {
     if (!["freq", "phase", "amp", "sample"].includes(target))
       console.error("Unexpected waveform expansion target: " + target);
   });
-  // time is in units of us so sampling rate of 10 equal 10 MSPS
-  const nSamples = Math.ceil(sequenceDataChannel["time"].at(-1) * samplingRate);
+  const eventTimes = sequenceDataChannel["time"];
+  const durations = eventTimes.slice(1).map((t, i) => t - eventTimes[i]);
 
-  // Create an array of times uniformly spaced by
-  // 1 / samplingRate in the intervall [t0, t0+duration]
-  // (note the including limits up and down to create steep edges
-  // in the line plot later)
-  let getTimeArray = (t0, duration) => {
-    const nSamples = Math.ceil(duration * samplingRate);
+  // Between two events the plotted parameters only change along a slope or a
+  // piecewise polynomial. Any other segment is a straight line and needs no
+  // dense sampling.
+  const isSampled = durations.map(
+    (_, i) =>
+      sequenceDataChannel["slope_time"][0][i] > 0 ||
+      targets.some(
+        (key) =>
+          key === "sample" ||
+          sequenceDataChannel[key].some((tone) => typeof tone[i] === "object"),
+      ),
+  );
+  const sampledTime = durations.reduce(
+    (sum, duration, i) => (isSampled[i] ? sum + duration : sum),
+    0,
+  );
+  const effectiveSamplingRate =
+    sampledTime * samplingRate > MAX_WAVEFORM_SAMPLES
+      ? MAX_WAVEFORM_SAMPLES / sampledTime
+      : samplingRate;
+  // time is in units of us so sampling rate of 10 equal 10 MSPS
+  const hoverSpacing = eventTimes.at(-1) / HOVER_POINTS;
+  const sampleCounts = durations.map((duration, i) => {
+    const nDense = Math.ceil(duration * effectiveSamplingRate);
+    if (isSampled[i] || nDense < 2) return nDense;
+    return Math.min(nDense, Math.ceil(duration / hoverSpacing) + 1);
+  });
+  const nSamples = sampleCounts.reduce((sum, n) => sum + n, 0);
+
+  // Create an array of n times uniformly spaced in the intervall
+  // [t0, t0+duration] (note the including limits up and down to create steep
+  // edges in the line plot later)
+  let getTimeArray = (t0, duration, n) => {
+    if (n < 2) {
+      return n === 1 ? [t0] : [];
+    }
     return Array.from(
-      { length: nSamples },
-      (_, idx) => t0 + idx * (duration / (nSamples - 1)),
+      { length: n },
+      (_, idx) => t0 + idx * (duration / (n - 1)),
     );
   };
 
@@ -947,7 +1009,7 @@ function expandToWaveform(sequenceDataChannel, targets = ["sample"]) {
     const duration =
       sequenceDataChannel["time"][i + 1] - sequenceDataChannel["time"][i];
     const t = sequenceDataChannel["time"][i];
-    const times = getTimeArray(t, duration);
+    const times = getTimeArray(t, duration, sampleCounts[i]);
 
     for (
       let toneIdx = 0;
@@ -1073,14 +1135,14 @@ function generateChannelDescriptionFromSequence(sequence) {
       switch (hw_channel["hardware"]) {
         case ChannelType.readout:
           desc.push({
-            name: "Readout " + desc.length,
+            name: nameWithDeviceIds("Readout " + desc.length, [hw_channel]),
             hw_channels: [getChannelKey(hw_channel)],
             group: "Readout",
           });
           break;
         case ChannelType.quench:
           desc.push({
-            name: "Quench RF " + desc.length,
+            name: nameWithDeviceIds("Quench RF " + desc.length, [hw_channel]),
             hw_channels: [getChannelKey(hw_channel)],
             center_frequency: 0,
             order: 1,
@@ -1090,7 +1152,7 @@ function generateChannelDescriptionFromSequence(sequence) {
           break;
         case ChannelType.dds:
           desc.push({
-            name: "DDS " + desc.length,
+            name: nameWithDeviceIds("DDS " + desc.length, [hw_channel]),
             hw_channels: [getChannelKey(hw_channel)],
             center_frequency: 0,
             order: 1,
@@ -1101,7 +1163,7 @@ function generateChannelDescriptionFromSequence(sequence) {
         case ChannelType.dio:
           for (let i = 0; i < 32; i++) {
             desc.push({
-              name: "TTL " + i,
+              name: nameWithDeviceIds("TTL " + i, [hw_channel]),
               hw_channels: [getChannelKey(hw_channel)],
               sub_channel: {
                 type: "output",
@@ -1112,7 +1174,7 @@ function generateChannelDescriptionFromSequence(sequence) {
           }
           for (let i = 0; i < N_INPUT_GATE_CHANNELS; i++) {
             desc.push({
-              name: "PMT " + i,
+              name: nameWithDeviceIds("PMT " + i, [hw_channel]),
               hw_channels: [getChannelKey(hw_channel)],
               sub_channel: {
                 type: "input_gate",
@@ -1134,4 +1196,5 @@ export {
   ChannelType,
   N_TONES_PER_QUENCH_CHANNEL,
   generateChannelDescriptionFromSequence,
+  nameWithDeviceIds,
 };

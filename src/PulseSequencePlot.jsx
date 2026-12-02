@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { ChannelType, expandToWaveform } from "./SequenceParser";
 import { channelGroups } from "./Hardware";
 import { Button, ToggleButton, Form, Accordion } from "react-bootstrap";
@@ -152,9 +152,19 @@ function createLayout(
   const totalRFHeight = numberRFAxes * (rfAxisHeight + pad) - pad;
   const totalHeight = totalTTLHeight + totalRFHeight;
 
+  const isDark =
+    document.documentElement.getAttribute("data-bs-theme") === "dark";
+
   let the_layout = {
     width: window.innerWidth - 100,
     height: totalHeight + margin.t + margin.b,
+    // Inherit the page background (follows the bootstrap theme) instead of
+    // plotly's default white.
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "rgba(0,0,0,0)",
+    font: {
+      color: isDark ? "#dee2e6" : "#212529",
+    },
     margin: {
       ...margin,
     },
@@ -332,6 +342,10 @@ function getTraces(
   }
   if (["sample", "freq", "phase", "amp"].includes(plotType)) {
     const [time, yData] = expandToWaveform(channelPlotData, [plotType]);
+    // Map each time to its last index up front; a lastIndexOf() per event
+    // would scan the expanded waveform once per event (O(events * samples)).
+    const timeToIdx = new Map();
+    time.forEach((t, idx) => timeToIdx.set(t, idx));
     for (let toneIdx = 0; toneIdx < yData[plotType].length; toneIdx++) {
       let lineTrace = structuredClone(trace);
       lineTrace.mode = "lines";
@@ -339,7 +353,7 @@ function getTraces(
       lineTrace.y = yData[plotType][toneIdx];
       if (toneIdx === 0) {
         trace.y = channelPlotData.time.map(
-          (t) => lineTrace.y[lineTrace.x.lastIndexOf(t)],
+          (t) => lineTrace.y[timeToIdx.get(t) ?? -1],
         );
       }
       if (plotType === "amp") {
@@ -375,6 +389,73 @@ function getTraces(
   trace.name = channelName + " " + plotType;
 
   data.push(trace);
+  return data;
+}
+
+// Plot type of the i-th axis of a channel
+function getPlotType(description, yDataType, i) {
+  if (description.group !== "RF") return description.group;
+  return i === 0 ? (yDataType ?? "freq") : "amp";
+}
+
+function buildTraces(
+  plotData,
+  channelDescription,
+  channelEnabled,
+  channelYDataType,
+  channelToAxisIdx,
+  sequenceBlockData,
+) {
+  let data = [];
+  for (const [channel, value] of Object.entries(plotData)) {
+    if (!channelEnabled[channel]) continue;
+    for (let i = 0; i < channelToAxisIdx[channel].length; i++) {
+      getTraces(
+        channelToAxisIdx[channel][i],
+        getPlotType(channelDescription[channel], channelYDataType[channel], i),
+        value,
+        channelDescription[channel].name,
+      ).forEach((trace) => data.push(trace));
+    }
+  }
+
+  sequenceBlockData.forEach((sequence) => {
+    if (
+      sequence["type"] === "LoopSequence" &&
+      (sequence["display"] === "minimized" ||
+        sequence["display"] === "contracted")
+    ) {
+      for (const call of sequence["calls"].slice(1)) {
+        const callPlotData = getPlotData(call["data"], channelDescription);
+        for (const [channel, value] of Object.entries(callPlotData)) {
+          if (!channelEnabled[channel]) continue;
+          const localData = {
+            ...value,
+            time: value.time.map((t) => {
+              return (
+                t - (call["startTime"] - sequence["calls"][0]["startTime"])
+                // t
+              );
+            }),
+          };
+
+          for (let i = 0; i < channelToAxisIdx[channel].length; i++) {
+            getTraces(
+              channelToAxisIdx[channel][i],
+              getPlotType(
+                channelDescription[channel],
+                channelYDataType[channel],
+                i,
+              ),
+              localData,
+              channelDescription[channel].name,
+              0.5 / sequence["calls"].length,
+            ).forEach((trace) => data.push(trace));
+          }
+        }
+      }
+    }
+  });
   return data;
 }
 
@@ -450,29 +531,53 @@ function setOpacity(cString, opacity) {
   return cString.replace("1)", "" + opacity + ")");
 }
 
+/**
+ * useState variant persisted in localStorage, so plot settings survive
+ * reloads, popup windows, and browser restarts.
+ */
+function usePersistentState(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(key));
+      if (stored !== null) return stored;
+    } catch {
+      console.warn(`Invalid entry in localStorage for '${key}'`);
+    }
+    return initialValue;
+  });
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue];
+}
+
 const PulseSequencePlot = function SequencePlot({
   channelDescription,
   channelEnabled,
   sequenceData,
   sequenceBlockData,
 }) {
-  const [channelYDataType, setChannelYDataType] = useState(() => {
-    let init = {};
-    for (const k in channelDescription) {
-      if (k.includes("RF")) {
-        // Extend channels settings
-        init[k] = "freq";
-      }
-    }
-    return init;
-  });
+  // Missing channels are filled in with "freq" by the union check below.
+  const [channelYDataType, setChannelYDataType] = usePersistentState(
+    "channelYDataType",
+    {},
+  );
   const [figureConfig, setFigureConfig] = useState({});
 
-  const [individualRFHeight, setIndividualRFHeight] = useState(75);
-  const [individualTTLHeight, setIndividualTTLHeight] = useState(45);
-  const [axisPad, setAxisPad] = useState(10);
-  const [isAnnotation90, setIsAnnotation90] = useState(true);
-  const [isPlotMode, setIsPlotMode] = useState(false);
+  const [individualRFHeight, setIndividualRFHeight] = usePersistentState(
+    "rfAxisHeight",
+    75,
+  );
+  const [individualTTLHeight, setIndividualTTLHeight] = usePersistentState(
+    "ttlAxisHeight",
+    45,
+  );
+  const [axisPad, setAxisPad] = usePersistentState("axisPad", 10);
+  const [isAnnotation90, setIsAnnotation90] = usePersistentState(
+    "rotateAnnotations",
+    true,
+  );
+  const [isPlotMode, setIsPlotMode] = usePersistentState("plotMode", false);
 
   const channelYDataTypeKeys = Object.keys(channelYDataType);
   const channelDescKeys = Object.keys(channelDescription).filter(
@@ -508,7 +613,10 @@ const PulseSequencePlot = function SequencePlot({
     setChannelYDataType(newChannelYDataType);
   }
 
-  const plotData = getPlotData(sequenceData, channelDescription);
+  const plotData = useMemo(
+    () => getPlotData(sequenceData, channelDescription),
+    [sequenceData, channelDescription],
+  );
   const enabledKeys = Object.keys(channelDescription).reduce(
     (enabledKeys, key) => {
       if (
@@ -545,7 +653,6 @@ const PulseSequencePlot = function SequencePlot({
     sessionStorage.setItem("xLimits", JSON.stringify(xLimits));
   }, [xLimits]);
 
-  let data = [];
   let [layout_to_use, channelToAxisIdx, numberRFAxes] = createLayout(
     enabledKeys,
     xLimits.slice(),
@@ -554,6 +661,26 @@ const PulseSequencePlot = function SequencePlot({
     individualTTLHeight,
     axisPad,
     isPlotMode,
+  );
+  // Kept across renders (zoom, plot style), so that the waveforms are not
+  // expanded and redrawn again. channelToAxisIdx follows from the dependencies.
+  const data = useMemo(
+    () =>
+      buildTraces(
+        plotData,
+        channelDescription,
+        channelEnabled,
+        channelYDataType,
+        channelToAxisIdx,
+        sequenceBlockData,
+      ),
+    [
+      plotData,
+      channelDescription,
+      channelEnabled,
+      channelYDataType,
+      sequenceBlockData,
+    ],
   );
   if (isAnnotation90) {
     layout_to_use["margin"]["l"] = margin["l"] - 120;
@@ -569,28 +696,18 @@ const PulseSequencePlot = function SequencePlot({
     },
   };
 
-  for (const [channel, value] of Object.entries(plotData)) {
+  for (const channel of Object.keys(plotData)) {
     if (!channelEnabled[channel]) continue;
     let annotation_position_1;
     let annotation_position_2;
     for (let i = 0; i < channelToAxisIdx[channel].length; i++) {
       const index = channelToAxisIdx[channel][i];
 
-      let plotType =
-        channelDescription[channel].group === "RF"
-          ? i === 0
-            ? Object.hasOwn(channelYDataType, channel)
-              ? channelYDataType[channel]
-              : "freq"
-            : "amp"
-          : channelDescription[channel].group;
-
-      getTraces(
-        index,
-        plotType,
-        value,
-        channelDescription[channel].name,
-      ).forEach((trace) => data.push(trace));
+      let plotType = getPlotType(
+        channelDescription[channel],
+        channelYDataType[channel],
+        i,
+      );
 
       layout_to_use["xaxis" + index] = {
         ...xAxisParams,
@@ -620,6 +737,8 @@ const PulseSequencePlot = function SequencePlot({
     }
   }
 
+  const isDarkTheme =
+    document.documentElement.getAttribute("data-bs-theme") === "dark";
   let greyBackground = true;
   for (const channel of enabledKeys["RF"]) {
     const axisIndices = channelToAxisIdx[channel];
@@ -632,7 +751,7 @@ const PulseSequencePlot = function SequencePlot({
         y0: layout_to_use["yaxis" + axisIndices.at(-1)].domain[0],
         x1: 1,
         y1: layout_to_use["yaxis" + axisIndices.at(0)].domain[1],
-        fillcolor: "#d3d3d3",
+        fillcolor: isDarkTheme ? "#41464b" : "#d3d3d3",
         opacity: 0.7,
         line: {
           width: 0,
@@ -768,47 +887,6 @@ const PulseSequencePlot = function SequencePlot({
   layout_to_use.annotations = layout_to_use.annotations.concat(
     loopData["annotations"],
   );
-
-  sequenceBlockData.forEach((sequence) => {
-    if (
-      sequence["type"] === "LoopSequence" &&
-      (sequence["display"] === "minimized" ||
-        sequence["display"] === "contracted")
-    ) {
-      for (const call of sequence["calls"].slice(1)) {
-        let plotData = getPlotData(call["data"], channelDescription);
-        for (const [channel, value] of Object.entries(plotData)) {
-          if (!channelEnabled[channel]) continue;
-          const localData = {
-            ...value,
-            time: value.time.map((t) => {
-              return (
-                t - (call["startTime"] - sequence["calls"][0]["startTime"])
-                // t
-              );
-            }),
-          };
-
-          for (let i = 0; i < channelToAxisIdx[channel].length; i++) {
-            const index = channelToAxisIdx[channel][i];
-            let plotType =
-              channelDescription[channel].group === "RF"
-                ? i === 0
-                  ? channelYDataType[channel]
-                  : "amp"
-                : channelDescription[channel].group;
-            getTraces(
-              index,
-              plotType,
-              localData,
-              channelDescription[channel].name,
-              0.5 / sequence["calls"].length,
-            ).forEach((trace) => data.push(trace));
-          }
-        }
-      }
-    }
-  });
 
   return (
     <>

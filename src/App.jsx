@@ -2,15 +2,40 @@ import { useState, useEffect, useRef } from "react";
 import NavBar from "./Header";
 import { Link, Routes, Route, Navigate } from "react-router-dom";
 import { Hardware, channelGroups } from "./Hardware";
-import { generateChannelDescriptionFromSequence } from "./SequenceParser.js";
+import {
+  generateChannelDescriptionFromSequence,
+  nameWithDeviceIds,
+  ChannelType,
+} from "./SequenceParser.js";
 import { IonpulseSequenceVisualiser } from "./IonpulseSequenceVisualiser";
 import { Configurator } from "./Configurator";
 import { DescriptionOverride } from "./DescriptionOverride";
 
 import { io } from "socket.io-client";
 import { ConnectionStatus } from "./ConnectionStatus";
+import { sequenceScope, isScoped } from "./sequenceScope";
+import { loadSequenceView, saveSequenceView } from "./sequenceViewState";
+
+// The device_id for data.get_hardware_instructions is the device of the
+// first channel of the QuenchHardware in the hardware description.
+function getQuenchDeviceId(description) {
+  for (const group of channelGroups) {
+    if (Object.hasOwn(description, group + "s")) {
+      for (const channel of Object.values(description[group + "s"])) {
+        const hw_channel = (channel["hw_channels"] ?? []).find(
+          (hw_ch) => hw_ch["hardware"] === ChannelType.quench,
+        );
+        if (hw_channel !== undefined) {
+          return hw_channel["device"];
+        }
+      }
+    }
+  }
+  return null;
+}
 
 function App() {
+  const [restoredView] = useState(loadSequenceView);
   const [remoteChannelDescription, setRemoteChannelDescription] = useState({});
   const [channelDescription, setChannelDescription] = useState(
     remoteChannelDescription,
@@ -39,7 +64,7 @@ function App() {
     return init;
   });
   const [ionpulseSequence, setIonpulseSequence] = useState(
-    remoteIonpulseSequence,
+    () => restoredView?.sequence ?? remoteIonpulseSequence,
   );
   const [sequenceOverride, setSequenceOverride] = useState(false);
 
@@ -52,6 +77,11 @@ function App() {
             ...value,
             group: group,
           };
+          // The device ids are still raw hw channel objects here
+          newDescription[key]["name"] = nameWithDeviceIds(
+            value["name"],
+            value["hw_channels"],
+          );
           newDescription[key]["hw_channels"] = newDescription[key][
             "hw_channels"
           ].map((v) => {
@@ -86,7 +116,7 @@ function App() {
   const [library, setLibrary] = useState(() => {
     return {
       address: localStorage.getItem("libraryAddress") || "localhost",
-      port: localStorage.getItem("libraryPort") || "8003",
+      port: localStorage.getItem("libraryPort"),
     };
   });
   useEffect(() => {
@@ -100,84 +130,152 @@ function App() {
 
   const [connectionErrMsg, setConnectionErrMsg] = useState("");
 
-  useEffect(() => {
-    const url = `${library.address}:${library.port}`;
-    const hardware_url = `http://${url}/Hardware`;
+  // When disabled, incoming sequence events no longer overwrite the display
+  // (similar to the "Latest" switch of ICON's data view). Windows opened for
+  // a specific past sequence start with live updates off.
+  const [visualizeLatest, setVisualizeLatest] = useState(
+    restoredView?.visualizeLatest ?? !isScoped,
+  );
+  const visualizeLatestRef = useRef(visualizeLatest);
+  visualizeLatestRef.current = visualizeLatest;
 
-    const socket = io(`ws://${url}`, {
+  useEffect(() => {
+    saveSequenceView(visualizeLatest, ionpulseSequence);
+  }, [visualizeLatest, ionpulseSequence]);
+
+  const url = new URL(
+    `${window.location.protocol === "https:" ? "wss" : "ws"}://${library.address}`,
+  );
+  if (library.port) {
+    url.port = library.port;
+  }
+
+  useEffect(() => {
+    const socket = io(url.toString(), {
       path: "/ws/socket.io/",
-      autoConnect: false,
+      transports: ["websocket"],
     });
 
-    function updateIonpulseSequenceFromJSON(value) {
-      // Extracting data from the notification
-      if (value.data.name == "Hardware.sequence") {
-        const json_sequence = JSON.parse(value.data.value);
-        updateIonpulseSequence(json_sequence);
+    const experimentDataEvent = /^experiment_\d+$/;
+    let deviceId = null;
+
+    function onAnyEvent(eventName, data) {
+      if (!experimentDataEvent.test(eventName)) return;
+      if (!visualizeLatestRef.current) return;
+      const deviceData = data?.device_data ?? [];
+      const hardwareInstructions = (
+        deviceData.find((dev) => dev["device_id"] === deviceId) ?? deviceData[0]
+      )?.hardware_instructions;
+      if (!hardwareInstructions) return;
+      try {
+        updateIonpulseSequence(JSON.parse(hardwareInstructions));
+      } catch {
+        console.warn(`Could not parse sequence JSON of ${eventName}`);
       }
     }
 
-    let isConnectionUp = true;
     setConnectionStatus(ConnectionStatus.connecting);
-    const controller = new AbortController();
-    const fetchData = async () => {
-      let promise = fetch(hardware_url + "/description", {
-        signal: controller.signal,
-      })
-        .then((response) => {
-          if (response.ok) {
-            response.json().then((data) => {
-              if (isConnectionUp) {
-                updateChannelDescription(JSON.parse(data));
-              }
-            });
-            setConnectionStatus(ConnectionStatus.connected);
-          } else {
-            isConnectionUp = false;
-            setConnectionStatus(ConnectionStatus.failed);
-            setConnectionErrMsg(
-              "" + response.status + " " + response.statusText,
-            );
-          }
-        })
-        .catch((exception) => {
-          if (exception instanceof TypeError) {
-            setConnectionStatus(ConnectionStatus.failed);
-            setConnectionErrMsg(exception.message);
-          }
-          isConnectionUp = false;
-        });
-      fetch(hardware_url + "/sequence", { signal: controller.signal })
-        .then((response) => response.json())
-        .then((data) => {
-          if (isConnectionUp) {
-            updateIonpulseSequence(JSON.parse(data));
-          }
-        })
-        .catch((response) => {
-          isConnectionUp = false;
-        });
-
-      await promise;
-
-      if (isConnectionUp) {
-        socket.connect();
-        socket.on("notify", updateIonpulseSequenceFromJSON);
-      }
+    const onConnect = () => {
+      setConnectionStatus(ConnectionStatus.connected);
+      setConnectionErrMsg("");
     };
+    const onDisconnect = (reason) => {
+      setConnectionStatus(ConnectionStatus.failed);
+      setConnectionErrMsg(`Disconnected from ${url}: ${reason}`);
+    };
+    const onConnectError = (error) => {
+      setConnectionStatus(ConnectionStatus.failed);
+      setConnectionErrMsg(`Could not connect to ${url}: ${error.message}`);
+    };
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.on("connect_error", onConnectError);
 
-    fetchData();
+    // Fetch the initial sequence: the requested scope, or the latest executed
+    // one (the event above only covers sequences executed from now on). A
+    // restored sequence is kept instead, so that it is not overwritten. The
+    // request needs the device_id, which is only known once the hardware
+    // description has been received, hence it is emitted in that callback.
+    const serialized = (type, value) => ({
+      full_access_path: "",
+      type: type,
+      value: value,
+      readonly: false,
+      doc: null,
+    });
+    const scopeKwargs = {};
+    if (sequenceScope.jobId !== null) {
+      scopeKwargs["job_id"] = serialized("int", sequenceScope.jobId);
+    }
+    if (sequenceScope.datapoint !== null) {
+      scopeKwargs["index"] = serialized("int", sequenceScope.datapoint);
+    }
+
+    socket.emit(
+      "trigger_method",
+      {
+        access_path: "experiments.get_hardware_description",
+        args: null,
+        kwargs: null,
+      },
+      (input) => {
+        let description;
+        try {
+          description = JSON.parse(input.value);
+        } catch {
+          console.warn("Could not parse hardware description");
+          return;
+        }
+        updateChannelDescription(description);
+        deviceId = getQuenchDeviceId(description);
+        if (restoredView?.sequence != null) return;
+        console.log(description);
+        if (deviceId === null) {
+          console.warn(
+            "Could not fetch sequence: no QuenchHardware device in hardware description",
+          );
+          return;
+        }
+        socket.emit(
+          "trigger_method",
+          {
+            access_path: "data.get_hardware_instructions",
+            args: null,
+            kwargs: serialized("dict", {
+              ...scopeKwargs,
+              device_id: serialized("str", deviceId),
+            }),
+          },
+          (input) => {
+            try {
+              if (input.value) {
+                updateIonpulseSequence(JSON.parse(input.value));
+              }
+            } catch {
+              console.warn("Could not parse sequence JSON");
+            }
+          },
+        );
+      },
+    );
+
+    socket.onAny(onAnyEvent);
 
     return () => {
-      isConnectionUp = false;
-      controller.abort();
-      socket.off("notify", updateIonpulseSequenceFromJSON);
+      socket.offAny(onAnyEvent);
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+      socket.off("connect_error", onConnectError);
+      socket.disconnect();
     };
   }, [library]);
 
   return (
     <>
-      <NavBar />
+      <NavBar
+        visualizeLatest={visualizeLatest}
+        onVisualizeLatestChange={setVisualizeLatest}
+      />
       <Routes>
         <Route
           path="/plot"
