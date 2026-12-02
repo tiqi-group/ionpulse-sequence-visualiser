@@ -21,6 +21,9 @@ const ChannelEnableOffcanvas = memo(function EnablingGroupOff({
           position: "fixed",
           bottom: "8px",
           right: "8px",
+          // Above the charts, which are positioned (relative) and come later
+          // in the DOM; Bootstrap's $zindex-fixed, below the offcanvas
+          zIndex: 1030,
         }}
       >
         <Button variant="primary" onClick={handleShow}>

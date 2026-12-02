@@ -881,12 +881,12 @@ function blackman(t) {
   );
 }
 
-const freqScaling = 0.002;
+const freqScaling = 1;
 
 const clockRate = 250;
 // Times closer than a thousandth of a clock tick are considered equal
 const TIME_TOLERANCE = 1e-3 / clockRate;
-const samplingRate = 25;
+const samplingRate = 1000;
 const lengthBits = 16;
 function accumulate(ppoly, tArray, order = 3) {
   let pieceIdx = 0;
@@ -931,15 +931,25 @@ function accumulate(ppoly, tArray, order = 3) {
 // sequences are downsampled to stay below it; without a bound, a sequence of a
 // few seconds would allocate hundreds of millions of samples and freeze or
 // crash the browser tab.
-const MAX_WAVEFORM_SAMPLES = 2_000_000;
+const MAX_WAVEFORM_SAMPLES = 100_000;
 
-function expandToWaveform(sequenceDataChannel, targets = ["sample"]) {
+/**
+ * Expand the events of an RF channel into waveforms. With a `timeRange`
+ * ([start, end] in us), the sample budget is spent on that range only: sampled
+ * segments outside of it are reduced to their end points.
+ */
+function expandToWaveform(
+  sequenceDataChannel,
+  targets = ["sample"],
+  timeRange = null,
+) {
   targets.forEach((target) => {
     if (!["freq", "phase", "amp", "sample"].includes(target))
       console.error("Unexpected waveform expansion target: " + target);
   });
   const eventTimes = sequenceDataChannel["time"];
   const durations = eventTimes.slice(1).map((t, i) => t - eventTimes[i]);
+  const [rangeStart, rangeEnd] = timeRange ?? [-Infinity, Infinity];
 
   // Between two events the plotted parameters only change along a slope or a
   // piecewise polynomial. Any other segment is a straight line and needs no
@@ -953,34 +963,68 @@ function expandToWaveform(sequenceDataChannel, targets = ["sample"]) {
           sequenceDataChannel[key].some((tone) => typeof tone[i] === "object"),
       ),
   );
-  const sampledTime = durations.reduce(
-    (sum, duration, i) => (isSampled[i] ? sum + duration : sum),
+  // The carrier phase of a frequency sweep is integrated from the segment
+  // start, so these segments are always sampled completely
+  const needsFullSegment = durations.map(
+    (_, i) =>
+      targets.includes("sample") &&
+      sequenceDataChannel["freq"].some((tone) => typeof tone[i] === "object"),
+  );
+  // Part of each segment that is sampled densely
+  const sampledSpans = durations.map((duration, i) => {
+    const t = eventTimes[i];
+    if (!isSampled[i]) return null;
+    if (needsFullSegment[i]) return [t, t + duration];
+    const span = [Math.max(t, rangeStart), Math.min(t + duration, rangeEnd)];
+    return span[1] > span[0] ? span : null;
+  });
+  const sampledTime = sampledSpans.reduce(
+    (sum, span) => (span ? sum + span[1] - span[0] : sum),
     0,
   );
+  // time is in units of us so sampling rate of 10 equal 10 MSPS
   const effectiveSamplingRate =
     sampledTime * samplingRate > MAX_WAVEFORM_SAMPLES
       ? MAX_WAVEFORM_SAMPLES / sampledTime
       : samplingRate;
-  // time is in units of us so sampling rate of 10 equal 10 MSPS
-  // Constant segments only need their two end points
-  const sampleCounts = durations.map((duration, i) => {
-    const nDense = Math.ceil(duration * effectiveSamplingRate);
-    return isSampled[i] ? nDense : Math.min(nDense, 2);
-  });
-  const nSamples = sampleCounts.reduce((sum, n) => sum + n, 0);
 
-  // Create an array of n times uniformly spaced in the intervall
-  // [t0, t0+duration] (note the including limits up and down to create steep
-  // edges in the line plot later)
-  let getTimeArray = (t0, duration, n) => {
+  // Times of n points uniformly spaced in the interval [t0, t0+duration],
+  // including both limits to get steep edges in the line plot. With a span,
+  // only the points inside it (plus one on each side, so the line enters the
+  // view correctly) and the two limits are kept.
+  const getTimeArray = (t0, duration, n, span = null) => {
     if (n < 2) {
       return n === 1 ? [t0] : [];
     }
-    return Array.from(
-      { length: n },
-      (_, idx) => t0 + idx * (duration / (n - 1)),
-    );
+    const step = duration / (n - 1);
+    let first = 1;
+    let last = n - 2;
+    if (span) {
+      first = Math.max(first, Math.ceil((span[0] - t0) / step) - 1);
+      last = Math.min(last, Math.floor((span[1] - t0) / step) + 1);
+    }
+    const indices = [0];
+    for (let idx = first; idx <= last; idx++) indices.push(idx);
+    indices.push(n - 1);
+    return indices.map((idx) => t0 + idx * step);
   };
+
+  const segmentTimes = durations.map((duration, i) => {
+    const t = eventTimes[i];
+    const nDense = Math.ceil(duration * effectiveSamplingRate);
+    // Constant segments, and segments outside of the range, only need their
+    // two end points
+    if (!sampledSpans[i]) return getTimeArray(t, duration, Math.min(nDense, 2));
+    const isPartial =
+      sampledSpans[i][0] > t || sampledSpans[i][1] < t + duration;
+    return getTimeArray(
+      t,
+      duration,
+      nDense,
+      isPartial ? sampledSpans[i] : null,
+    );
+  });
+  const nSamples = segmentTimes.reduce((sum, times) => sum + times.length, 0);
 
   const time = new Array(nSamples).fill(0);
   const value = targets.reduce((last, key) => {
@@ -1000,7 +1044,7 @@ function expandToWaveform(sequenceDataChannel, targets = ["sample"]) {
     const duration =
       sequenceDataChannel["time"][i + 1] - sequenceDataChannel["time"][i];
     const t = sequenceDataChannel["time"][i];
-    const times = getTimeArray(t, duration, sampleCounts[i]);
+    const times = segmentTimes[i];
 
     for (
       let toneIdx = 0;

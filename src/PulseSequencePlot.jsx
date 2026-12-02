@@ -65,6 +65,22 @@ const Y_AXES = {
 
 const MARGIN = { t: 40, b: 60, r: 20 };
 
+// Waveforms are expanded for the visible time range plus this fraction of its
+// width on each side, so that small pans don't show the coarse parts
+const EXPAND_MARGIN = 0.2;
+// Wait until zooming/panning settles before expanding the waveforms again
+const EXPAND_DELAY_MS = 100;
+
+// ECharts' "restore" toolbox icon
+const RESTORE_ICON =
+  "path://M3.8,33.4 M47,18.9h9.8V8.7 M56.3,20.1 C52.1,9,40.5,0.6,26.8,2.1C12.6,3.7,1.6,16.2,2.1,30.6 M13,41.1H3.1v10.2 M3.7,39.9c4.2,11.1,15.8,19.5,29.5,18 c14.2-1.6,25.2-14.1,24.7-28.5";
+
+// Components whose number depends on the panels; all others (toolbox,
+// dataZoom) are merged, so ECharts keeps their views. Recreating the toolbox
+// view (as a notMerge setOption or the built-in "restore" do) leaves the old
+// box zoom handlers attached, so one drag zooms several times.
+const REPLACED_COMPONENTS = ["grid", "xAxis", "yAxis", "series", "graphic"];
+
 const breakKey = (b) => `${b.start}_${b.end}`;
 
 function compileEventName(eventNames) {
@@ -136,8 +152,11 @@ function channelColor(name, plotType) {
   return wavelength ? WAVELENGTH_COLORS[wavelength] : STYLES[plotType].color;
 }
 
-/** ECharts series of one panel */
-function panelSeries(panel, panelIdx, channelData, channelName) {
+/**
+ * ECharts series of one panel. RF waveforms are expanded densely within
+ * `timeRange` only (whole sequence if null).
+ */
+function panelSeries(panel, panelIdx, channelData, channelName, timeRange) {
   const style = STYLES[panel.plotType];
   const color = channelColor(channelName, panel.plotType);
   const names = compileEventName(channelData.names);
@@ -169,7 +188,11 @@ function panelSeries(panel, panelIdx, channelData, channelName) {
   }
 
   // RF: one line per tone from the expanded waveform, markers at the events
-  const [time, yData] = expandToWaveform(channelData, [panel.plotType]);
+  const [time, yData] = expandToWaveform(
+    channelData,
+    [panel.plotType],
+    timeRange,
+  );
   const tones = yData[panel.plotType];
   const timeToIdx = new Map();
   time.forEach((t, idx) => timeToIdx.set(t, idx));
@@ -321,20 +344,41 @@ const PulseSequencePlot = function SequencePlot({
   }
   const enabledKeysJSON = JSON.stringify(enabledKeys);
 
-  // Expanding the waveforms is the expensive part, so keep the series across
-  // renders that only change the layout (heights, fonts, zoom)
-  const { panels, series } = useMemo(() => {
-    const panels = buildPanels(JSON.parse(enabledKeysJSON), channelYDataType);
+  const panels = useMemo(
+    () => buildPanels(JSON.parse(enabledKeysJSON), channelYDataType),
+    [enabledKeysJSON, channelYDataType],
+  );
+
+  // Expanding the waveforms is the expensive part, so keep the series of the
+  // last time range across renders that only change the layout
+  const seriesCacheRef = useRef(null);
+  const seriesInputs = [plotData, panels, channelDescription];
+  function getSeries(zoom) {
+    const range = zoom && [
+      zoom[0] - (zoom[1] - zoom[0]) * EXPAND_MARGIN,
+      zoom[1] + (zoom[1] - zoom[0]) * EXPAND_MARGIN,
+    ];
+    const cache = seriesCacheRef.current;
+    if (
+      cache &&
+      cache.range?.[0] === range?.[0] &&
+      cache.range?.[1] === range?.[1] &&
+      cache.inputs.every((input, i) => input === seriesInputs[i])
+    ) {
+      return cache.series;
+    }
     const series = panels.flatMap((panel, idx) =>
       panelSeries(
         panel,
         idx,
         plotData[panel.channel],
         channelDescription[panel.channel].name,
+        range,
       ),
     );
-    return { panels, series };
-  }, [plotData, enabledKeysJSON, channelYDataType, channelDescription]);
+    seriesCacheRef.current = { inputs: seriesInputs, range, series };
+    return series;
+  }
 
   let dataXLimits = [Infinity, -Infinity];
   for (const panel of panels) {
@@ -485,7 +529,13 @@ const PulseSequencePlot = function SequencePlot({
             top: 0,
             feature: {
               dataZoom: { yAxisIndex: false },
-              restore: {},
+              // Not the built-in "restore", see REPLACED_COMPONENTS
+              myRestore: {
+                title: "Restore",
+                icon: RESTORE_ICON,
+                // ECharts keeps the first onclick, so go through a ref
+                onclick: () => restoreRef.current(),
+              },
             },
           },
       dataZoom:
@@ -498,15 +548,39 @@ const PulseSequencePlot = function SequencePlot({
                 filterMode: "none",
                 // Keep page scrolling, zoom with ctrl + wheel
                 zoomOnMouseWheel: "ctrl",
-                moveOnMouseMove: false,
+                moveOnMouseMove: true,
               },
             ],
-      series: [...series, ...brackets],
+      series: [...getSeries(zoomRef.current), ...brackets],
     };
   }
 
+  // Replace only the series, so that the zoom state and history are kept
+  const updateSeriesRef = useRef();
+  updateSeriesRef.current = () => {
+    const series = getSeries(zoomRef.current);
+    if (series === shownSeriesRef.current) return;
+    shownSeriesRef.current = series;
+    chartRef.current.setOption({ series: [...series, ...brackets] });
+  };
+  const shownSeriesRef = useRef();
+
   const containerRef = useRef();
   const chartRef = useRef();
+  // Whether dragging zooms (box zoom tool) or pans, as chosen in the toolbox
+  const boxZoomActiveRef = useRef(true);
+
+  function storeZoom(zoom) {
+    zoomRef.current = zoom;
+    sessionStorage.setItem("xLimits", JSON.stringify(zoom));
+  }
+
+  const restoreRef = useRef();
+  restoreRef.current = () => {
+    storeZoom(null);
+    expandedBreaksRef.current.clear();
+    draw();
+  };
 
   useEffect(() => {
     const chart = echarts.init(containerRef.current, null, {
@@ -516,14 +590,24 @@ const PulseSequencePlot = function SequencePlot({
     });
     chartRef.current = chart;
 
-    function storeZoom(zoom) {
-      zoomRef.current = zoom;
-      sessionStorage.setItem("xLimits", JSON.stringify(zoom));
+    // Zooming and panning fire many events; handle them once they settle
+    let zoomTimer;
+    function afterZoom(handler) {
+      clearTimeout(zoomTimer);
+      zoomTimer = setTimeout(() => {
+        if (chartRef.current !== chart) return; // disposed meanwhile
+        handler();
+        updateSeriesRef.current();
+      }, EXPAND_DELAY_MS);
     }
-    chart.on("datazoom", () => {
-      const { startValue, endValue } = chart.getOption().dataZoom[0];
-      storeZoom([startValue, endValue]);
-    });
+    chart.on("datazoom", () =>
+      afterZoom(() => {
+        const { start, end, startValue, endValue } =
+          chart.getOption().dataZoom[0];
+        // Not zoomed: keep following the data range
+        storeZoom(start === 0 && end === 100 ? null : [startValue, endValue]);
+      }),
+    );
     // Clicking a break expands it on one axis only, so expand it on all
     chart.on("axisbreakchanged", (params) => {
       for (const b of params.breaks) {
@@ -537,39 +621,42 @@ const PulseSequencePlot = function SequencePlot({
         });
       }
     });
-    chart.on("restore", () => {
-      storeZoom(null);
-      expandedBreaksRef.current.clear();
+    chart.on("globalcursortaken", (params) => {
+      if (params.key === "dataZoomSelect") {
+        boxZoomActiveRef.current = params.dataZoomSelectActive;
+      }
     });
 
     return () => {
+      clearTimeout(zoomTimer);
       chart.dispose();
       chartRef.current = undefined;
     };
   }, []);
 
-  useEffect(() => {
+  function draw() {
     const chart = chartRef.current;
     chart.resize({ width: width, height: height });
-    chart.setOption(buildOption(), { notMerge: true });
-    // Apply the zoom as an action rather than in the option, so that
-    // "restore" goes back to the full time range
-    if (hasData && zoomRef.current) {
-      chart.dispatchAction({
-        type: "dataZoom",
-        startValue: zoomRef.current[0],
-        endValue: zoomRef.current[1],
-      });
-    }
+    const option = buildOption();
+    shownSeriesRef.current = seriesCacheRef.current?.series;
+    chart.setOption(option, { replaceMerge: REPLACED_COMPONENTS });
+    if (!hasData) return;
+    // The merged dataZoom keeps its range, so always set it
+    chart.dispatchAction({
+      type: "dataZoom",
+      ...(zoomRef.current
+        ? { startValue: zoomRef.current[0], endValue: zoomRef.current[1] }
+        : { start: 0, end: 100 }),
+    });
     // Drag to zoom into a time range by default, like before
-    if (hasData) {
-      chart.dispatchAction({
-        type: "takeGlobalCursor",
-        key: "dataZoomSelect",
-        dataZoomSelectActive: true,
-      });
-    }
-  });
+    chart.dispatchAction({
+      type: "takeGlobalCursor",
+      key: "dataZoomSelect",
+      dataZoomSelectActive: boxZoomActiveRef.current,
+    });
+  }
+
+  useEffect(draw);
 
   function downloadSvg() {
     const chart = echarts.init(null, null, {
