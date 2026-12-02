@@ -11,7 +11,7 @@ beforeEach(() => {
   localStorage.clear();
   // Don't auto-enable channels with data, the plot test enables one manually
   localStorage.setItem("channelEnabledUserChosen", "true");
-  // Connect to the mock ICON server started by scripts/run-test-server.sh
+  // Connect to the sequence server started by scripts/run-test-server.sh
   localStorage.setItem("libraryAddress", "localhost");
   localStorage.setItem("libraryPort", "8003");
 });

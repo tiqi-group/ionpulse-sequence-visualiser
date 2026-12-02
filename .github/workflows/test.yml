@@ -4,10 +4,13 @@ on:
   push:
     paths:
       - "src/**"
-      - "test/**"
+      - "python/**"
+      - "pyproject.toml"
+      - "uv.lock"
       - "scripts/run-test-server.sh"
       - "package.json"
-      - "package-lock.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - "vite.config.mts"
       - ".github/workflows/test.yml"
   pull_request:
@@ -25,15 +28,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Installs the pnpm version from packageManager in package.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
       - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
         with:
-          working-directory: test
           enable-cache: true
 
-      - run: npm ci
-      - run: npm test
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test

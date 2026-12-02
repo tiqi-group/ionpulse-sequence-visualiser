@@ -1,0 +1,9 @@
+# Dependency install scripts pnpm may run (all others are blocked)
+allowBuilds:
+  # Verify the native binaries, falling back to downloading one if needed
+  esbuild: true
+  "@swc/core": true
+  # Only compiles from source when no prebuilt binary is available
+  "@parcel/watcher": false
+  # Only prints a message
+  es5-ext: false

@@ -9,6 +9,7 @@
 # production
 /build
 /dist
+/python/ionpulse_sequence_visualiser/static/
 
 npm-debug.log*
 yarn-debug.log*
@@ -19,6 +20,8 @@ ionpulse*.json
 *.svg
 
 __*
+!__init__.py
+!__main__.py
 .*
 !.env.example
 !.gitattributes
