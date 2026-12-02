@@ -10,6 +10,7 @@ on:
       - "package-lock.json"
       - "vite.config.mts"
       - ".github/workflows/test.yml"
+  pull_request:
 
 permissions:
   contents: read

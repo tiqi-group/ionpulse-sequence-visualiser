@@ -10,6 +10,7 @@ on:
       - "vite.config.mts"
       - "index.html"
       - ".github/workflows/build.yml"
+  pull_request:
 
 permissions:
   contents: read
