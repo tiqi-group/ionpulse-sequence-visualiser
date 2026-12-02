@@ -8,23 +8,17 @@ import { ChannelType } from "./SequenceParser.js";
 
 echarts.use([CustomChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
-// Bootstrap colors used for the blocks, with fallbacks for environments
-// without the stylesheet (e.g. jsdom in tests)
-const FALLBACK_COLORS = {
-  "--bs-blue": "#0d6efd",
-  "--bs-green": "#198754",
-  "--bs-red": "#dc3545",
-  "--bs-gray-300": "#dee2e6",
+// Bootstrap base colors per sequence type
+const TYPE_COLORS = {
+  LoopSequence: "#0d6efd", // blue
+  LinearSequence: "#198754", // green
+  ConditionalSequence: "#dc3545", // red
+  Path: "#dc3545", // red
 };
+const HIDDEN_COLOR = "#dee2e6"; // gray-300
 
-function cssColor(variable) {
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(variable)
-    .trim();
-  return /^#[0-9a-f]{6}$/i.test(value) ? value : FALLBACK_COLORS[variable];
-}
+const DISPLAY_MODES = ["full", "minimized", "contracted", "hide"];
 
-// Canvas can't resolve color-mix(), so mix with white here
 function mixWithWhite(hex, fraction) {
   const channels = [1, 3, 5].map((i) => parseInt(hex.substring(i, i + 2), 16));
   const mixed = channels.map((c) =>
@@ -33,31 +27,11 @@ function mixWithWhite(hex, fraction) {
   return `rgb(${mixed.join(", ")})`;
 }
 
-// Colors for the display modes: full, minimized/contracted, hide
-function blockColors(variable) {
-  const color = cssColor(variable);
-  return [
-    mixWithWhite(color, 0.7),
-    mixWithWhite(color, 0.4),
-    cssColor("--bs-gray-300"),
-  ];
-}
-
-const typeToColorVariable = {
-  LoopSequence: "--bs-blue",
-  LinearSequence: "--bs-green",
-  ConditionalSequence: "--bs-red",
-  Path: "--bs-red",
-};
-
 function blockColor(sequence, sequenceConfig) {
-  const colors = blockColors(
-    typeToColorVariable[sequence["type"]] ?? "--bs-gray-300",
-  );
   const display = sequenceConfig[sequence["name"]]?.["display"] ?? "full";
-  if (display === "full") return colors[0];
-  if (display === "minimized" || display === "contracted") return colors[1];
-  return colors[2];
+  const color = TYPE_COLORS[sequence["type"]];
+  if (display === "hide" || color === undefined) return HIDDEN_COLOR;
+  return mixWithWhite(color, display === "full" ? 0.7 : 0.4);
 }
 
 // Channel keys are "<device> <hardware> <channel>", device ids may contain spaces
@@ -71,17 +45,13 @@ function nextSequenceConfig(cfg, sequence) {
     cfg[name] = { paths: [0], ...cfg[name] };
     cfg[name]["paths"][0]++;
     cfg[name]["display"] = "full";
-  } else if (Object.hasOwn(cfg, name)) {
-    cfg[name]["display"] =
-      cfg[name]["display"] === "full"
-        ? "minimized"
-        : cfg[name]["display"] === "minimized"
-          ? "contracted"
-          : cfg[name]["display"] === "contracted"
-            ? "hide"
-            : "full";
   } else {
-    cfg[name] = { display: "minimized" };
+    const current = cfg[name]?.["display"] ?? "full";
+    const next =
+      DISPLAY_MODES[
+        (DISPLAY_MODES.indexOf(current) + 1) % DISPLAY_MODES.length
+      ];
+    cfg[name] = { ...cfg[name], display: next };
   }
   return cfg;
 }
@@ -96,31 +66,19 @@ const SequenceBlockPlot = function ({
   sequenceConfig,
   setSequenceConfig,
 }) {
-  const hwChannelEnabled = Object.entries(channelDescription).reduce(
-    (hwChannelEnabled, [key, desc]) => {
-      if (channelEnabled[key]) {
-        desc["hw_channels"].forEach(
-          (hw_ch) => (hwChannelEnabled[hw_ch] = true),
-        );
-      }
-      return hwChannelEnabled;
-    },
-    {},
-  );
-  const totalEnabledChannels = Object.values(hwChannelEnabled).length;
+  const axisIdxToChannel = [
+    ...new Set(
+      Object.entries(channelDescription)
+        .filter(([key]) => channelEnabled[key])
+        .flatMap(([, desc]) => desc["hw_channels"]),
+    ),
+  ].sort();
+  const totalEnabledChannels = axisIdxToChannel.length;
 
   const depthYShrink = 1 / 2 / sequenceBlockData.at(-1)["maxDepth"];
-  const depthXShrink = 1;
   const yPad = 0.02;
 
-  const maxTime =
-    sequenceBlockData.at(-1)["calls"].length > 0
-      ? sequenceBlockData.at(-1)["calls"].at(-1)["endTime"]
-      : 0;
-
   const plotHeight = RF_HEIGHT * totalEnabledChannels + margin.t + margin.b;
-
-  const axisIdxToChannel = Object.keys(hwChannelEnabled).toSorted();
 
   const series = [];
   const sequenceByName = {};
@@ -157,8 +115,8 @@ const SequenceBlockPlot = function ({
             blockData.push({
               name: call["name"],
               value: [
-                call["startTime"] + depthXShrink * depth,
-                call["endTime"] - depthXShrink * depth,
+                call["startTime"] + depth,
+                call["endTime"] - depth,
                 yData[0] - 1 / 2 + depthYShrink * depth + yPad,
                 yData[1] + 1 / 2 - depthYShrink * depth - yPad,
               ],
@@ -206,28 +164,6 @@ const SequenceBlockPlot = function ({
       }
     });
 
-  // Horizontal rule per channel and one below the last channel
-  const rules = axisIdxToChannel.map((hw_ch, axisIdx) => ({
-    value: axisIdx,
-    color: channelColor(hw_ch),
-  }));
-  rules.push({ value: totalEnabledChannels - 1 / 2 - yPad, color: "black" });
-  series.push({
-    type: "custom",
-    silent: true,
-    data: rules,
-    encode: { y: 0 },
-    renderItem: (params, api) => {
-      const [x1, y] = api.coord([0, api.value(0)]);
-      const [x2] = api.coord([maxTime, api.value(0)]);
-      return {
-        type: "line",
-        shape: { x1: x1, y1: y, x2: x2, y2: y },
-        style: { stroke: rules[params.dataIndex].color, lineWidth: 1 },
-      };
-    },
-  });
-
   const channelIndices = axisIdxToChannel.map((_, idx) => idx);
   const option = {
     animation: false,
@@ -240,15 +176,17 @@ const SequenceBlockPlot = function ({
     tooltip: {
       trigger: "item",
       formatter: (params) =>
-        params.data?.name === undefined
-          ? ""
-          : `${params.seriesName}<br/>${params.data.name}<br/>` +
-            `${params.data.startTime} – ${params.data.endTime}`,
+        `${params.seriesName}<br/>${params.data.name}<br/>` +
+        `${params.data.startTime} – ${params.data.endTime}`,
     },
     xAxis: {
       type: "value",
+      name: "time / μs",
+      nameLocation: "center",
       min: timeDomain[0],
       max: timeDomain[1],
+      // onZero would draw the line at y = 0, i.e. on the first channel
+      axisLine: { show: true, onZero: false },
       splitLine: { show: false },
     },
     yAxis: {
@@ -256,16 +194,19 @@ const SequenceBlockPlot = function ({
       inverse: true,
       min: -1 / 2 - yPad,
       max: totalEnabledChannels - 1 / 2 + yPad,
-      axisLine: { show: false },
-      splitLine: { show: false },
+      // Draw the channel lines on top of the blocks
+      z: 3,
+      axisLine: { show: true, onZero: false },
+      // One line per channel, colors are applied per tick
+      splitLine: {
+        show: true,
+        lineStyle: { color: axisIdxToChannel.map(channelColor) },
+      },
       axisTick: { customValues: channelIndices },
       axisLabel: {
         customValues: channelIndices,
         formatter: (value) => axisIdxToChannel[value] ?? "",
-        color: (value) =>
-          axisIdxToChannel[value] !== undefined
-            ? channelColor(axisIdxToChannel[value])
-            : "black",
+        color: (value) => channelColor(axisIdxToChannel[value] ?? ""),
       },
     },
     series: series,
@@ -309,7 +250,6 @@ const SequenceBlockPlot = function ({
   }, []);
 
   useEffect(() => {
-    if (sequenceConfig === undefined) return;
     const chart = chartRef.current;
     chart.resize({ width: plotWidth, height: plotHeight });
     chart.setOption(option, { notMerge: true });
