@@ -1,11 +1,18 @@
 import { expect, test, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, BrowserRouter } from "react-router-dom";
 
+import * as echarts from "echarts/core";
 import App from "./App";
 
-const fs = require("node:fs");
+// Names of the y axes of the pulse sequence plot (drawn on a canvas)
+async function pulsePlotAxisNames() {
+  const chart = echarts.getInstanceByDom(
+    await screen.findByTestId("pulse-sequence-plot"),
+  );
+  return chart.getOption().yAxis.map((axis) => axis.name);
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -73,14 +80,14 @@ test("Plot page renders", async () => {
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(screen.getByText("Channels to display")).toBeVisible();
   const rf0_enable = await screen.findByText("DDS 08 (MTCA Rack)");
-  expect(screen.queryByText("a / %")).not.toBeInTheDocument();
+  expect(await pulsePlotAxisNames()).not.toContain("a / %");
   await user.click(rf0_enable);
   await user.click(screen.getByRole("button", { name: "Close" }));
   await new Promise((resolve) => setTimeout(resolve, 200));
   expect(screen.getByText("Channels")).toBeVisible();
   expect(screen.queryByText("Channels to display")).not.toBeInTheDocument();
-  expect(screen.getByText("a / %")).toBeInTheDocument();
+  await waitFor(async () =>
+    expect(await pulsePlotAxisNames()).toContain("a / %"),
+  );
   await user.click(screen.getByText("Plot style control"));
-  const plotText = document.getElementsByClassName("js-plotly-plot");
-  fs.writeFileSync("temp.svg", plotText[0].firstChild.innerHTML);
 });

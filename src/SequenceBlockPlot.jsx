@@ -3,10 +3,17 @@ import * as echarts from "echarts/core";
 import { CustomChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
-import { RF_HEIGHT } from "./PlotHelpers";
+import { AxisBreak } from "echarts/features";
+import { RF_HEIGHT, timeAxisBreaks } from "./PlotHelpers";
 import { ChannelType } from "./SequenceParser.js";
 
-echarts.use([CustomChart, GridComponent, TooltipComponent, CanvasRenderer]);
+echarts.use([
+  CustomChart,
+  GridComponent,
+  TooltipComponent,
+  CanvasRenderer,
+  AxisBreak,
+]);
 
 // Bootstrap base colors per sequence type
 const TYPE_COLORS = {
@@ -17,7 +24,7 @@ const TYPE_COLORS = {
 };
 const HIDDEN_COLOR = "#dee2e6"; // gray-300
 
-const DISPLAY_MODES = ["full", "minimized", "contracted", "hide"];
+const DISPLAY_MODES = ["full", "minimized", "hide"];
 
 function mixWithWhite(hex, fraction) {
   const channels = [1, 3, 5].map((i) => parseInt(hex.substring(i, i + 2), 16));
@@ -61,6 +68,7 @@ const SequenceBlockPlot = function ({
   channelEnabled,
   sequenceBlockData,
   timeDomain,
+  timeBreaks,
   plotWidth,
   margin,
   sequenceConfig,
@@ -185,6 +193,9 @@ const SequenceBlockPlot = function ({
       nameLocation: "center",
       min: timeDomain[0],
       max: timeDomain[1],
+      breaks: timeAxisBreaks(timeBreaks),
+      // Behind the blocks, so that hidden blocks can still be clicked
+      breakArea: { zigzagZ: 0 },
       // onZero would draw the line at y = 0, i.e. on the first channel
       axisLine: { show: true, onZero: false },
       splitLine: { show: false },

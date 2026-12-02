@@ -443,11 +443,10 @@ class SequenceParser {
 
       // Optionally gets replaced with another Object
       // that stores the temporary data that gets discarded
-      // when the sequence is minimized or contracted
+      // when the sequence is minimized
       let dataLocal = data;
       if (
-        (this.#sequenceConfig[idx]["display"] == "minimized" ||
-          this.#sequenceConfig[idx]["display"] == "contracted") &&
+        this.#sequenceConfig[idx]["display"] == "minimized" &&
         (i > 0 || callIndex > 0)
       ) {
         console.assert(
@@ -520,11 +519,8 @@ class SequenceParser {
           );
         }
       }
-      // equivalent to this.#sequenceConfig[idx]["display"] === "minimized"
-      if (
-        dataLocal !== data &&
-        this.#sequenceConfig[idx]["display"] !== "contracted"
-      ) {
+      // Minimized: the discarded calls still take their time
+      if (dataLocal !== data) {
         for (const ch in data) {
           data[ch]["timeDomain"][data[ch]["timeDomain"].length - 1] =
             dataLocal[ch]["timeDomain"].at(-1);
@@ -937,10 +933,6 @@ function accumulate(ppoly, tArray, order = 3) {
 // crash the browser tab.
 const MAX_WAVEFORM_SAMPLES = 2_000_000;
 
-// Points per trace spread over the constant segments, so that hovering along
-// a flat line still finds a point at moderate zoom.
-const HOVER_POINTS = 4000;
-
 function expandToWaveform(sequenceDataChannel, targets = ["sample"]) {
   targets.forEach((target) => {
     if (!["freq", "phase", "amp", "sample"].includes(target))
@@ -970,11 +962,10 @@ function expandToWaveform(sequenceDataChannel, targets = ["sample"]) {
       ? MAX_WAVEFORM_SAMPLES / sampledTime
       : samplingRate;
   // time is in units of us so sampling rate of 10 equal 10 MSPS
-  const hoverSpacing = eventTimes.at(-1) / HOVER_POINTS;
+  // Constant segments only need their two end points
   const sampleCounts = durations.map((duration, i) => {
     const nDense = Math.ceil(duration * effectiveSamplingRate);
-    if (isSampled[i] || nDense < 2) return nDense;
-    return Math.min(nDense, Math.ceil(duration / hoverSpacing) + 1);
+    return isSampled[i] ? nDense : Math.min(nDense, 2);
   });
   const nSamples = sampleCounts.reduce((sum, n) => sum + n, 0);
 
