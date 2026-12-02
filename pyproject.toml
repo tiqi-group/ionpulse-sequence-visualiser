@@ -1,21 +1,30 @@
 [project]
-name = "sequence_server"
-version = "0.1.0"
-description = ""
+name = "ionpulse-sequence-visualiser"
+version = "2.2.1"
+description = "Pulse sequence visualiser, with a server that serves local sequence files to it over the ICON socket.io API"
 authors = [
   { name = "Alfredo Ricci", email = "aricci@phys.ethz.ch" },
   { name = "Martin Stadler", email = "mastadle@phys.ethz.ch" },
 ]
 license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
+dependencies = []
+
+[project.optional-dependencies]
+server = [
   "python-socketio>=5.11.0,<6",
   "aiohttp>=3.9,<4",
+  "click>=8.1,<9",
 ]
+
+[project.scripts]
+ionpulse-sequence-visualiser = "ionpulse_sequence_visualiser.__main__:main"
 
 [dependency-groups]
 dev = [
+  "ionpulse-sequence-visualiser[server]",
   "black>=23.3.0,<24",
   "isort>=5.12.0,<6",
   "flake8>=5.0.4,<6",
@@ -27,6 +36,15 @@ dev = [
   "flake8-eradicate>=1.4.0,<2",
   "mypy>=1.1.1,<2",
 ]
+
+[build-system]
+requires = ["uv_build>=0.12.15,<0.13"]
+build-backend = "uv_build"
+
+# Everything in the module directory is packaged, including the frontend
+# build in static/ (run `npm run build:python` before `uv build`)
+[tool.uv.build-backend]
+module-root = "python"
 
 [tool.black]
 line-length = 88
@@ -41,6 +59,7 @@ exclude = '''
   | buck-out
   | build
   | dist
+  | node_modules
 )/
 '''
 

@@ -12,7 +12,28 @@ If you have access to a DPHYS ETH Zürich account, a maintained deployment is av
 
 ### Local deployment
 
-**Docker / Podman (recommended)**
+**Python package**
+
+The visualiser is also available as a Python package that bundles the pre-built frontend. With the `server` extra, it also contains a server that serves a local sequence file to the visualiser over the same socket.io API as ICON. This is the quickest way to inspect a sequence JSON file:
+
+```bash
+pip install "ionpulse_sequence_visualiser-<version>-py3-none-any.whl[server]"  # or: uv tool install "<wheel>[server]"
+ionpulse-sequence-visualiser --file my_sequence.json --open
+```
+
+The visualiser is then available at [http://localhost:8003](http://localhost:8003) and connects to the server it is served from. The sequence is re-rendered whenever the file changes. Run `ionpulse-sequence-visualiser --help` for all options (`--hardware-file`, `--host`, `--port`).
+
+Without the `server` extra, the package has no dependencies and only provides the frontend assets, e.g. to serve them from another Python application:
+
+```python
+from ionpulse_sequence_visualiser import get_static_dir
+
+static_dir = get_static_dir()  # pathlib.Path of the directory containing index.html
+```
+
+The frontend is a single page app: serve `index.html` for any path that doesn't match a file, so that routes such as `/plot` survive a page reload.
+
+**Docker / Podman**
 
 The fastest way to build and deploy locally the application is to run podman compose:
 
@@ -85,33 +106,54 @@ cd <repo>
 # https://github.com/nvm-sh/nvm
 # https://github.com/tj/n
 
-# Install dependencies
-npm install
+# Install pnpm (https://pnpm.io/installation), then the dependencies
+pnpm install
 
 # Start the development server (auto-rebuilds on changes)
-npm start
+pnpm start
 ```
 
 To test a production build locally:
 
 ```bash
-npm run build
-npm run serve
+pnpm run build
+pnpm run serve
 ```
 
-A pre-commit hook using `prettier` is installed automatically. If it rejects a commit, run `npm run prettier` to fix formatting.
+A pre-commit hook using `prettier` is installed automatically. If it rejects a commit, run `pnpm run prettier` to fix formatting.
 
 ### Tests
 
 A basic test suite verifies that the hardware page and the plot page render correctly:
 
 ```bash
-npm test
+pnpm test
 ```
 
-### Emulating the Experiment Library
+### Sequence server
 
-A lightweight Flask server is included to emulate the endpoints used by the Experiment Library, useful for local development without a running library instance. See [test/README.md](test/README.md) for details, or [compose.md](compose.md) to run it via Docker Compose.
+The sequence server in [python/ionpulse_sequence_visualiser](python/ionpulse_sequence_visualiser) serves a local sequence file to the visualiser. It implements the parts of the ICON socket.io API the visualiser uses (`trigger_method` for `experiments.get_hardware_description` and `data.get_hardware_instructions`, and an `experiment_<n>` event whenever the sequence file changes). It is useful for local development without a running ICON instance, and is what `pnpm test` runs the tests against. You need [uv](https://docs.astral.sh/uv/); the `dev` dependency group includes the `server` extra, so `uv run` has the server dependencies.
+
+```bash
+# Serve the test sequence on port 8003
+uv run ionpulse-sequence-visualiser --file test/ionpulse_seq.json
+```
+
+Then run `pnpm start` and connect the visualiser to `localhost`, port `8003`. `test/ionpulse_seq.json` is a test sequence generated with the `ionpulse_sequence_generator` test script (`test/ionpulse_seq_gen_test.py` in that repository). To run it via Docker Compose, see [compose.md](compose.md).
+
+`uv run` uses an editable install, which doesn't build the frontend. To have it serve the frontend as well, build it into the package with `pnpm run build:python`.
+
+### Building the Python package
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run build:python  # builds the frontend into python/ionpulse_sequence_visualiser/static
+uv build
+```
+
+`uv build` packages everything in the module directory, including the frontend build, and writes the sdist and wheel to `dist/`. It doesn't build the frontend itself, so run `pnpm run build:python` first, or the package won't contain the frontend (or will contain an outdated one). The sdist contains the pre-built frontend rather than the JavaScript sources, so building a wheel from it doesn't require Node.js.
+
+Keep the package version in `pyproject.toml` in sync with the one in `package.json`; `uv version <version>` updates `pyproject.toml`.
 
 ## License
 

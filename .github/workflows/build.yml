@@ -6,9 +6,12 @@ on:
       - "src/**"
       - "public/**"
       - "package.json"
-      - "package-lock.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - "vite.config.mts"
       - "index.html"
+      - "python/**"
+      - "pyproject.toml"
       - ".github/workflows/build.yml"
   pull_request:
 
@@ -25,16 +28,40 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
-      - run: npm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
 
       - uses: actions/upload-artifact@v7
         with:
           name: dist
+          path: dist/
+          if-no-files-found: error
+
+  wheel:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # Package the frontend built by the build job
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: python/ionpulse_sequence_visualiser/static/
+
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
+
+      - run: uv build
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: python-package
           path: dist/
           if-no-files-found: error

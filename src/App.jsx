@@ -115,8 +115,11 @@ function App() {
 
   const [library, setLibrary] = useState(() => {
     return {
-      address: localStorage.getItem("libraryAddress") || "localhost",
-      port: localStorage.getItem("libraryPort"),
+      address:
+        localStorage.getItem("libraryAddress") ||
+        window.location.hostname ||
+        "localhost",
+      port: localStorage.getItem("libraryPort") ?? window.location.port,
     };
   });
   useEffect(() => {

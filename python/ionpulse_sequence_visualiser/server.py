@@ -1,23 +1,32 @@
-"""Mock of the parts of the ICON socket.io API that the visualiser uses.
+"""Serves a local sequence file to the visualiser.
 
 - trigger_method "experiments.get_hardware_description": returns the hardware
-  description (from --hardware-file, or derived from the sequence header)
+  description (from the hardware file, or derived from the sequence header)
 - trigger_method "data.get_hardware_instructions": returns the sequence file
   (job_id/index/device_id are ignored, there is only one sequence)
 - emits "experiment_<n>" whenever the sequence file changes
+
+Additionally serves the pre-built visualiser frontend, if available.
 """
 
-import argparse
 import asyncio
 import json
 import logging
 import os
+from pathlib import Path
+from typing import Any
 
 import socketio
 from aiohttp import web
 
+from . import _STATIC_DIR
 
-def read_json(path: str) -> dict | None:
+logger = logging.getLogger(__name__)
+
+
+def read_json(path: str | os.PathLike | None) -> dict | None:
+    if not path:
+        return None
     try:
         with open(path) as f:
             return json.load(f)
@@ -29,7 +38,7 @@ def default_hardware_description(sequence: dict | None) -> dict:
     channel_index_to_hw = (sequence or {}).get("header", {}).get(
         "channel_idx_to_hw", []
     )
-    d = {"RFs": {}}
+    d: dict[str, Any] = {"RFs": {}}
     rf_idx = 0
     analog_idx = 0
     for hw_ch in channel_index_to_hw:
@@ -82,17 +91,30 @@ def quench_device_id(sequence: dict | None) -> str:
     return ""
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--file", default="ionpulse_seq.json")
-    parser.add_argument("--hardware-file", default="")
-    parser.add_argument("--server-port", type=int, default=8003)
-    args = parser.parse_args()
+def frontend_available(static_dir: Path = _STATIC_DIR) -> bool:
+    return (static_dir / "index.html").is_file()
 
-    logging.basicConfig(level=logging.INFO)
-    if not os.path.isfile(args.file):
-        raise SystemExit(f"File {args.file} doesn't exist")
 
+def add_frontend_routes(app: web.Application, static_dir: Path) -> None:
+    """Serve the single page app: existing files as they are, every other path
+    falls back to index.html so that client side routes (/plot, ...) work."""
+    static_dir = static_dir.resolve()
+    index = static_dir / "index.html"
+
+    async def handler(request: web.Request) -> web.FileResponse:
+        path = (static_dir / request.match_info["path"]).resolve()
+        if path.is_relative_to(static_dir) and path.is_file():
+            return web.FileResponse(path)
+        return web.FileResponse(index)
+
+    app.router.add_get("/{path:.*}", handler)
+
+
+def create_app(
+    sequence_file: str | os.PathLike,
+    hardware_file: str | os.PathLike | None = None,
+    static_dir: Path | None = _STATIC_DIR,
+) -> web.Application:
     # Local test server: accept connections from any origin
     sio = socketio.AsyncServer(async_mode="aiohttp", cors_allowed_origins="*")
     app = web.Application()
@@ -102,34 +124,34 @@ def main() -> None:
         return {"type": "str", "value": value}
 
     @sio.on("trigger_method")
-    async def trigger_method(sid, data):
+    async def trigger_method(sid: str, data: dict) -> dict:
         access_path = data.get("access_path")
         if access_path == "experiments.get_hardware_description":
-            description = args.hardware_file and read_json(args.hardware_file)
+            description = read_json(hardware_file)
             if not description:
-                description = default_hardware_description(read_json(args.file))
+                description = default_hardware_description(read_json(sequence_file))
             return serialized(json.dumps(description))
         if access_path == "data.get_hardware_instructions":
-            sequence = read_json(args.file)
+            sequence = read_json(sequence_file)
             return serialized(json.dumps(sequence) if sequence else "")
-        logging.warning("Unknown access path %s", access_path)
+        logger.warning("Unknown access path %s", access_path)
         return serialized("")
 
-    async def watch_sequence_file():
+    async def watch_sequence_file() -> None:
         experiment_id = 0
-        mtime = os.path.getmtime(args.file)
+        mtime = os.path.getmtime(sequence_file)
         while True:
             await asyncio.sleep(0.5)
             try:
-                new_mtime = os.path.getmtime(args.file)
+                new_mtime = os.path.getmtime(sequence_file)
             except OSError:
                 continue
             if new_mtime == mtime:
                 continue
             mtime = new_mtime
-            sequence = read_json(args.file)
+            sequence = read_json(sequence_file)
             if sequence is None:
-                logging.warning("Can't parse %s", args.file)
+                logger.warning("Can't parse %s", sequence_file)
                 continue
             experiment_id += 1
             await sio.emit(
@@ -144,12 +166,22 @@ def main() -> None:
                 },
             )
 
-    async def start_watcher(app):
+    async def start_watcher(app: web.Application) -> None:
         app["watcher"] = asyncio.create_task(watch_sequence_file())
 
+    async def stop_watcher(app: web.Application) -> None:
+        app["watcher"].cancel()
+
     app.on_startup.append(start_watcher)
-    web.run_app(app, port=args.server_port)
+    app.on_cleanup.append(stop_watcher)
 
+    if static_dir is not None:
+        if frontend_available(static_dir):
+            add_frontend_routes(app, static_dir)
+        else:
+            logger.warning(
+                "No frontend build found in %s, serving the socket.io API only",
+                static_dir,
+            )
 
-if __name__ == "__main__":
-    main()
+    return app

@@ -10,7 +10,7 @@ fi
 date > test_server.log
 if [ -f "$json_file" ]; then
 	echo "Serving file $json_file"
-	uv run --directory ./test/ python ./sequence_server.py \
+	uv run ionpulse-sequence-visualiser \
 		--file "$json_file" &>> test_server.log &
 
 	# Wait (up to 10 s) until the server accepts connections
